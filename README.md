@@ -1,4 +1,7 @@
 # DiskRoomVita
+
+![Disc Room](docs/portada.png)
+
 Port del Juego DiskRoom para PSVITA
 
 > **En desarrollo.** De momento solo se ha probado en PC y en el emulador Vita3K; **todavía no en una PS Vita real**. No hay VPK para descargar.
@@ -27,4 +30,5 @@ Build for the Vita (VitaSDK and vitaGL required): `bash tools/vita.sh`
 
 ## Créditos / Credits
 Disc Room es de sus autores y de Devolver Digital; este proyecto no es oficial. / Disc Room belongs to its authors and Devolver Digital; this is an unofficial project.
+La imagen de portada es arte oficial del juego y pertenece a sus autores. / The cover image is official game art and belongs to its authors.
 Fuentes / Fonts: SIL OFL, licencias en / licenses in [vita/fuentes/licencias](vita/fuentes/licencias).
