@@ -1,0 +1,26 @@
+# Pruebas de Disc Room
+
+Herramientas de prueba (no se tiran: acaban en el menú de trucos). Ver `../_VitaComun/conocimiento/06_PRUEBAS_Y_VERIFICACION.md`.
+
+| Herramienta | Cómo se activa | Para qué |
+|---|---|---|
+| Prueba en PC | `RM_DXT=1 bash tools/prueba.sh NOMBRE PASOS CADA --mando "300=CRUZ:5,1250=ARR:300"` | Botones simulados y hoja de capturas `work/NOMBRE.png`. `RM_DXT=1` usa las mismas texturas que la Vita; `SIGUE=1` conserva la partida |
+| Prueba en Vita3K | `bash tools/v3k.sh SEGUNDOS` | Emulador propio en `work/vita3k/`. Sus capturas internas salen negras: vale la foto de la ventana, `work/vita3k.png` |
+| Opciones en la consola | `ux0:data/diskroom/prueba.txt`, una por línea | Las mismas que en PC |
+| Recorrido de salas | `--mapa PASOS,DESDE,HASTA` (p. ej. `--mapa 400,0,108`, tras empezar partida con `--mando`) | Entra en cada sala, juega al azar y anota ms, imágenes lentas y fallos. En la consola sirve para medir fps |
+| Objetos sueltos | `[MATA=paso] bash tools/crea.sh Objeto1 Objeto2` | Hace aparecer objetos en una sala y resume los fallos. `MATA` deja sin vida al jefe |
+| Todos los objetos | `--todos PASO,LISTA.txt` | Uno cada 40 pasos, en una sola partida. Un aviso «variable sin definir» suele ser un dato que pone quien crea el objeto |
+| VPK rápido | `bash tools/vita.sh rapido` | Un minuto, sin optimización final. No sirve para medir fps |
+| Leer el juego | `python -X utf8 tools/todo_gml.py work/data.win work/todo.gml` | Todos los scripts en texto, en 8 s |
+
+## Ciclo en la Vita
+1. `tools/va.sh system snapshot` → IP y `foreground`.
+2. `tools/deploy.sh` → sube con nombre único, instala, lanza.
+3. `bash ../_VitaComun/herramientas/vita/vita_pasos.sh . w20 cap:inicio CROSS w5 cap:menu`.
+4. Cerrar la app y bajar el log (nunca leerlo con el juego abierto).
+
+## Archivos que se copian a `ux0:data/diskroom/` (tal cual, sin convertir)
+- Todo lo de la carpeta `Disc Room` de Steam menos el `.exe`.
+- Opcional, para los nombres de los logros: `Steam/appcache/stats/UserGameStatsSchema_1229580.bin`.
+- Opcional, letras propias: `fuentes/*.ttf` (hasta 2 MB cada una). Las 15 libres ya van en el VPK con sus licencias.
+- Ajustes del menú MODS: `partidas/mods.ini` (`font=N`: 0 original, 1-4 del sistema, 5+ por orden de nombre).
