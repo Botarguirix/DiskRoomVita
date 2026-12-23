@@ -9,6 +9,8 @@ Herramientas de prueba (no se tiran: acaban en el menú de trucos). Ver `../_Vit
 | Opciones en la consola | `ux0:data/diskroom/prueba.txt`, una por línea | Las mismas que en PC |
 | Cambiar `prueba.txt` varias veces | Nombre local nuevo y contenido distinto cada vez; mover antes el de la consola | El agente da por subido un archivo repetido, o falla si quedó una subida a medias |
 | Prueba en la consola | `bash tools/consola.sh NOMBRE MAXSEG opciones... --pasos N` | Sube las opciones, lanza, espera a que el juego salga y baja el registro a `work/consola/NOMBRE.log` |
+| Perfil en la consola | `cmake -S . -B build/vita_perfil -DPERFIL=ON …`, instalar ese VPK y `tools/consola.sh` | `[perfil]` al final del registro: qué funciones gastan (últimos 600 pasos). Después, volver a instalar el normal |
+| Sonido viejo o nuevo | opción `--sin son` | Con `--mide 1`, `[sonido]` dice cuánto tarda la mezcla, cuántas voces hay y cuánto espera el juego |
 | Parones | `--mide 1` (en PC, `RM_PARON=ms` cambia el límite de 50) | Línea `[paron]` con lógica, dibujo e instrucciones de cada imagen lenta |
 | Recorrido de salas | `--mapa PASOS,DESDE,HASTA` (p. ej. `--mapa 400,0,108`, tras empezar partida con `--mando`) | Entra en cada sala, juega al azar y anota ms, imágenes lentas y fallos. En la consola sirve para medir fps |
 | Objetos sueltos | `[MATA=paso] bash tools/crea.sh Objeto1 Objeto2` | Hace aparecer objetos en una sala y resume los fallos. `MATA` deja sin vida al jefe |

@@ -40,7 +40,7 @@ Cuadro lento = lógica + dibujo por encima de 16,6 ms. El «antes» es el recorr
 | Dibujo en 6,10 · 6,11 | 24,3 · 23,2 ms | 8,5 · 8,8 ms | ✅ (VPK `6b16e379`) |
 | Cuadros lentos en esas salas | todos | 1-9 % en 6,10, 6,11 y 27,9; 7-35 % en 26,10, 26,11, 27,10 y 27,11 | ✅ aún no son 60 fps fijos |
 | Imagen en que se muere | unos 600 ms | unos 225 ms (1 392 000 → 454 000 instrucciones) | ✅ |
-| Jefe 3 forzado | 25-29 ms | 27 y 12,8 ms en dos tramos de 300 pasos (VPK `6b16e379`) | ✅ sin arreglar |
+| Jefe 3 forzado | 25-29 ms | 27 y 12,8 ms en dos tramos de 300 pasos (VPK `6b16e379`) | ✅ arreglado: ver «Jefe 3: el juego esperaba al sonido» |
 
 - El parón largo es **al morir**, no al entrar en sala. Quedan unos 110 ms al preparar el guardado (`json_encode` y lo que lo rodea) y unos 80 ms en estadísticas y logros.
 - Los atajos dan lo mismo que el original: 108 salas con `RM_COMPARA=1`, 0 diferencias. La partida guardada tiene los mismos datos con y sin atajos (comprobado en PC).
@@ -49,7 +49,7 @@ Cuadro lento = lógica + dibujo por encima de 16,6 ms. El «antes» es el recorr
 ## Qué falta
 | Lo puede hacer la IA | Solo el usuario | Abierto |
 |---|---|---|
-| Subir a 60 fps las salas que sigan lentas y el jefe 3 (marcador `PauseCont`, 2-8 ms; `scrDrawRoomTop` y `scrKeyContStep`); bajar más el parón al morir; repetir el recorrido de 108 salas; mirar la sala negra «THE PATH» | Emparejar otra vez la PCH-1101 (OK en la consola), si se quiere usar | — |
+| Subir a 60 fps las salas que sigan lentas; abaratar la mezcla de sonido (10 ms con 40 voces, en otro núcleo) (marcador `PauseCont`, 2-8 ms; `scrDrawRoomTop` y `scrKeyContStep`); bajar más el parón al morir; repetir el recorrido de 108 salas; mirar la sala negra «THE PATH» | Emparejar otra vez la PCH-1101 (OK en la consola), si se quiere usar | — |
 | Jugar enteros desafíos y finales, como un jugador (solo probados por partes: ver «Comprobado») | Probar el sonido y jugar en la consola | ¿60 fps en todo? No: faltan las salas lentas |
 | — | Aceptar en la consola el permiso de `ux0:data/diskroom` si lo pide | ¿Se nota el guardado? Escribe 2 archivos de 1 MiB, ya en un hilo aparte |
 | — | Icono y arte propios (opcional) | Las 4 letras del sistema: sin ver (Vita3K no trae esos archivos; ahí se queda la original) |
@@ -93,8 +93,21 @@ El texto de los objetivos se parte y se pinta de una pasada (`textoObjetivos` en
 | 6,10 | 8,5 → 7,2 ms | 2/329 → 1/329 |
 | 6,11 | 8,8 → 7,4 ms | 29/318 → 16/325 |
 
-El «antes» de 6,10 y 6,11 es de un VPK anterior. El marcador pasa de unos 4-6 ms a 3-4,7. Parón al morir: 205-214 ms. Jefe 3, sin arreglar: tramos de 26, 15 y 15 ms.
+El «antes» de 6,10 y 6,11 es de un VPK anterior. El marcador pasa de unos 4-6 ms a 3-4,7. Parón al morir: 205-214 ms. Jefe 3: tramos de 26, 15 y 15 ms (arreglado después, ver abajo).
 **Recortes permitidos** por el usuario si hacen falta: partículas, efectos y resolución. Lo que limita hoy es la CPU, así que bajar la resolución ayudaría poco.
+
+### Jefe 3: el juego esperaba al sonido (23-12-2026, consola, misma versión con y sin arreglo)
+Lanza unos dos sonidos por imagen y se juntan 40 voces (el tope). Mezclarlas tarda 10 ms, y mientras tanto el juego se quedaba parado cada vez que tocaba un sonido. Ahora la lista de sonidos y la mezcla tienen cerrojos distintos (`runner/son.cpp`); `--sin son` vuelve a la forma vieja para comparar.
+
+| | Antes | Ahora |
+|---|---|---|
+| Espera por el sonido, por paso | 4,4-9,1 ms | 0,01-0,04 ms |
+| Lógica + dibujo | 14,7-29,4 ms | 12,1-12,3 ms |
+
+- El jefe está creado a la fuerza (`--crea`) y sin jugar: en una partida real puede ser distinto.
+- En PC, la música del menú sale idéntica muestra a muestra con las dos formas.
+- **Falta:** mezclar sigue costando 10 ms de cada 21 en el núcleo 1 cuando hay 40 voces. No frena al juego, pero hay que bajarlo.
+- Perfilador en la consola: `-DPERFIL=ON` en `build/vita_perfil`. Lo más caro del código (jefe 3): `scrCheckRoomOpen` 0,8 ms, `animFX_Step_2` 0,7, `scrKeyContStep` 0,6, paredes 0,9, `scrDrawRoom` 0,4. Las cifras van algo infladas por medir.
 
 ## Objetivo de rendimiento
 **60 fps** (pedido del usuario, 23-12-2026), con la lógica siempre a 60 pasos por segundo. Si hay que recortar: efectos y partículas; nunca controles, daño, choques ni ritmo. Sin medir todavía.
@@ -114,6 +127,7 @@ El «antes» de 6,10 y 6,11 es de un VPK anterior. El marcador pasa de unos 4-6 
 |---|---|---|---|---|---|---|
 | 23-12-2026 | `build/vita/disco.vpk`, 2,4 MB, `1218062d…6b08` (paredes, registro en otro hilo, guardado y mejores tiempos) | montón 34 + vitaGL 48 MiB (5 salas) | 95,4 MiB | ver «Paredes que ondulan…» | 444/222 | ✅ consola |
 | 23-12-2026 | `build/vita/disco.vpk`, 2,4 MB, `07f3fe33…2a2d` (marcador, vista, temporizadores y textos) | montón 35 + vitaGL 48 MiB (7 salas) | 95,4 MiB | ver «Marcador más ligero» | 444/222 | ✅ consola |
+| 23-12-2026 | `build/vita/disco.vpk`, 2,4 MB, `6f50f6b1…3fdd` (sonido sin esperas) | montón 33,2 + vitaGL 48,4 MiB (jefe 3) | 95,4 MiB | ver «Jefe 3» | 444/222 | ✅ consola |
 | 23-12-2026 | `build/vita/disco.vpk`, 2,4 MB, `6b16e379…cefe` (paredes con rejilla hecha, registro en otro hilo, atajos del guardado) | montón 38 + vitaGL 48 MiB | 95,4 MiB | íd. | 444/222 | ✅ consola |
 | 23-12-2026 | `build/vita/disco.vpk`, 2,4 MB, `b754efd3…e72e` (no deja dormir la consola si hay `prueba.txt`) | montón 48 + vitaGL 50 MiB | 95,4 MiB | 108 salas y 5 jefes: ver «Recorrido» | 444/222 | ✅ consola |
 | 23-12-2026 | `build/vita/disco.vpk`, 2,4 MB, `d7f8034f…dd72` (añade el registro de memoria) | montón 29 + vitaGL 48 MiB | 95,4 MiB | 60 en menú y primera sala | 444/222 | ✅ consola |
