@@ -12,7 +12,7 @@ GLX(X)
 #undef X
 #define glCreateShader p_glCreateShader
 #endif
-bool gSinVbo=false,gSinUni=false,gSinSimple=false,gMideGl=false; double gTGl=0,gCaro[3]={};
+bool gSinVbo=false,gSinUni=false,gSinSimple=false,gMideGl=false; bool gVigila=false; uint64_t gPintado=0; double gTGl=0,gCaro[3]={};
 namespace gfx {
 bool espia=false;
 Estado E; int gDib=0,gVert=0; float M[3][16]; static Estado pu; static bool puOk=false;
@@ -157,7 +157,7 @@ static const uint8_t* aRueda(const uint8_t* d,size_t){ glBindBuffer(GL_ARRAY_BUF
 static Formato fmtV(){ Formato f; f.c={{0,3,0,false},{2,2,12,false},{1,4,20,true}}; f.paso=sizeof(V); return f; }
 void vaciar(){ if(lote.empty()) return; std::vector<V> l; l.swap(lote); static const Formato f=fmtV(); if(espia) registro("[dib] sup %d sh %d tex %d n %d (%.0f,%.0f)-(%.0f,%.0f) col %02x%02x%02x%02x mez %d %d,%d niebla %d\n",act,shAct,loteT,(int)l.size(),l[0].x,l[0].y,l[2].x,l[2].y,l[0].r,l[0].g,l[0].b,l[0].a,E.mezcla,E.s,E.d,E.niebla); double t0=gMideGl?plat::segundos():0; prepara(loteT); atrib(f,aRueda((const uint8_t*)l.data(),l.size()*sizeof(V))); glDrawArrays(GL_TRIANGLES,0,(GLsizei)l.size()); glBindBuffer(GL_ARRAY_BUFFER,0); if(gMideGl) gTGl+=plat::segundos()-t0; gVert+=(int)l.size(); l.clear(); if(lote.empty()) lote.swap(l); }
 bool mudo=false;
-void tri(int t,const V* v,int n){ if(mudo) return; if(t!=loteT||lote.size()+n>24000){ vaciar(); loteT=t; } lote.insert(lote.end(),v,v+n); }
+void tri(int t,const V* v,int n){ if(mudo) return; if(gVigila){ uint64_t h=gPintado*31+t; auto* b=(const uint32_t*)v; for(size_t i=0;i<n*sizeof(V)/4;i++) h=(h^b[i])*0x100000001b3ull; gPintado=h; } if(t!=loteT||lote.size()+n>24000){ vaciar(); loteT=t; } lote.insert(lote.end(),v,v+n); }
 void shader(int i){ if(i==shAct) return; vaciar(); shAct=i; } int shaderActual(){ return shAct; } bool shaderBien(int i){ return i>=0&&i<(int)R.D.sha.size()&&P(i).estado==1; }
 static int comps(int s,const std::string& n){ uint32_t e=R.D.lista(R.D.C["SHDR"].first)[s]; for(int k:{8,12}){ std::string t=R.D.txt(R.D.u(e+k)); size_t q=0; while((q=t.find("uniform",q))!=std::string::npos){ size_t f=t.find(';',q); std::string l=t.substr(q+7,f-q-7); q=f; size_t z=l.find(n); if(z==std::string::npos||(z&&(isalnum((unsigned char)l[z-1])||l[z-1]=='_'))||(z+n.size()<l.size()&&(isalnum((unsigned char)l[z+n.size()])||l[z+n.size()]=='_'))) continue; for(int c=2;c<5;c++) if(l.find("vec"+std::to_string(c))!=std::string::npos) return c; if(l.find("mat4")!=std::string::npos) return 16; if(l.find("mat3")!=std::string::npos) return 9; return 1; } } return 1; }
 int uniforme(int s,const std::string& n){ auto k=std::make_pair(s,n); auto i=uniN.find(k); if(i!=uniN.end()) return i->second; GLint l=-1; if(shaderBien(s)){ l=glGetUniformLocation(P(s).id,n=="texture"?"textura_":n.c_str()); } int r=-1; if(l!=-1){ uni.push_back({s,l,n,comps(s,n)}); r=(int)uni.size()-1; } return uniN[k]=r; }

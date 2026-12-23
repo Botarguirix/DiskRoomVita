@@ -36,6 +36,7 @@ bool cuadro(Mando& m){
 void presentar(){ static int n=0; if(sinRaton&&++n%60){ glFlush(); return; } SDL_GL_SwapWindow(W); }
 void sinEspera(){ sinRaton=true; SDL_GL_SetSwapInterval(0); }
 void cerrar(){ SDL_Quit(); }
+void memoria(){}
 double segundos(){ return SDL_GetPerformanceCounter()/(double)SDL_GetPerformanceFrequency(); }
 static void cb(void*,Uint8* s,int n){ M((int16_t*)s,n/4); }
 void sonido(void(*f)(int16_t*,int)){ M=f; SDL_AudioSpec a{}; a.freq=48000; a.format=AUDIO_S16SYS; a.channels=2; a.samples=1024; a.callback=cb; if(!SDL_OpenAudio(&a,nullptr)) SDL_PauseAudio(0); }

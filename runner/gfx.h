@@ -2,7 +2,7 @@
 #pragma once
 #include "vm.h"
 #include "../comun/plat.h"
-extern bool gSinVbo,gSinUni,gSinSimple,gMideGl; extern double gTGl,gCaro[3]; struct Reloj{ double& a; double t; Reloj(double& x):a(x),t(gMideGl?plat::segundos():0){} ~Reloj(){ if(gMideGl) a+=plat::segundos()-t; } }; /* gCaro: cambiar de superficie, borrar, crear superficie */ /* atajos de dibujo: se apagan con --sin para comparar; --mide 1 suma el tiempo de enviar */
+extern bool gSinVbo,gSinUni,gSinSimple,gMideGl; extern bool gVigila; extern uint64_t gPintado; /* RM_COMPARA: huella de lo pintado */ extern double gTGl,gCaro[3]; struct Reloj{ double& a; double t; Reloj(double& x):a(x),t(gMideGl?plat::segundos():0){} ~Reloj(){ if(gMideGl) a+=plat::segundos()-t; } }; /* gCaro: cambiar de superficie, borrar, crear superficie */ /* atajos de dibujo: se apagan con --sin para comparar; --mide 1 suma el tiempo de enviar */
 namespace gfx {
 extern bool mudo;   // cuadro que no se enseña: la logica corre pero no se manda nada a la grafica
 // Numeros de textura: 0..N-1 paginas del data.win; 1000+ creadas al vuelo; 100000+s superficie s; -1 blanca

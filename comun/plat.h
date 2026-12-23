@@ -11,7 +11,7 @@ bool cuadro(Mando& m);                      // lee entrada; false = salir
 void presentar();
 void cerrar();
 void sinEspera();                           // pruebas: sin esperar a la pantalla
-double segundos();
+double segundos(); void memoria(); /* anota RAM y VRAM en uso (solo Vita) */
 void limpiar(float r,float g,float b);
 unsigned textura(int w,int h,const uint8_t* rgba,bool suave=false);
 void borrarTextura(unsigned t);

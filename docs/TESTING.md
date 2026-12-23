@@ -10,6 +10,9 @@ Herramientas de prueba (no se tiran: acaban en el menú de trucos). Ver `../_Vit
 | Recorrido de salas | `--mapa PASOS,DESDE,HASTA` (p. ej. `--mapa 400,0,108`, tras empezar partida con `--mando`) | Entra en cada sala, juega al azar y anota ms, imágenes lentas y fallos. En la consola sirve para medir fps |
 | Objetos sueltos | `[MATA=paso] bash tools/crea.sh Objeto1 Objeto2` | Hace aparecer objetos en una sala y resume los fallos. `MATA` deja sin vida al jefe |
 | Todos los objetos | `--todos PASO,LISTA.txt` | Uno cada 40 pasos, en una sola partida. Un aviso «variable sin definir» suele ser un dato que pone quien crea el objeto |
+| Cambiar idioma o llamar a un script | `--llama PASO,script[:texto]` (p. ej. `--llama 1100,scrLocLanguageSet:SPANISH`) | Los textos cambian de largo y de tildes con el idioma |
+| Tiempo del dibujo | `--mide 1` | ms por parte, por objeto y de las llamadas gráficas caras, cada 300 pasos. Con el PC libre |
+| Atajos nativos | `RM_COMPARA=1` (solo PC) | Hace cada llamada de las dos formas y compara resultado, estado y lo pintado. `[compara] distintas 0` al final |
 | VPK rápido | `bash tools/vita.sh rapido` | Un minuto, sin optimización final. No sirve para medir fps |
 | Leer el juego | `python -X utf8 tools/todo_gml.py work/data.win work/todo.gml` | Todos los scripts en texto, en 8 s |
 

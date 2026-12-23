@@ -11,12 +11,15 @@
 #include <psp2/io/fcntl.h>
 #include <psp2/power.h>
 #include <malloc.h>
+#include <psp2/kernel/sysmem.h>
 #include <algorithm>
 #include <cstdarg>
 #include <cstdio>
 #include <cstring>
 #include <vector>
 #ifndef CARPETA
+#include <malloc.h>
+#include <psp2/kernel/sysmem.h>
 #define CARPETA "ux0:data/diskroom"
 #endif
 int _newlib_heap_size_user=128*1024*1024; unsigned int sceUserMainThreadStackSize=4*1024*1024;
@@ -66,6 +69,8 @@ void pgoVuelca(){ FILE* f=fopen(CARPETA "/pgo.bin","wb"); if(!f) return; for(aut
 #endif
 Cerrojo::Cerrojo(){ auto* w=(SceKernelLwMutexWork*)memalign(16,sizeof(SceKernelLwMutexWork)); sceKernelCreateLwMutex(w,"candado",2,0,nullptr); p=w; } void Cerrojo::lock(){ sceKernelLockLwMutex((SceKernelLwMutexWork*)p,1,nullptr); } void Cerrojo::unlock(){ sceKernelUnlockLwMutex((SceKernelLwMutexWork*)p,1); }
 double segundos(){ return sceKernelGetProcessTimeWide()/1e6; }
+void memoria(){ const double M=1048576.0; struct mallinfo h=mallinfo(); auto u=[&](vglMemType t){ return (double)(vglMemTotal(t)-vglMemFree(t))/M; }; SceKernelFreeMemorySizeInfo k{}; k.size=sizeof k; sceKernelGetFreeMemorySize(&k);
+    registro("[mem] monton %.1f de %.0f MiB, vitaGL RAM %.1f, VRAM %.1f, phycont %.1f; libre del sistema: RAM %.1f, VRAM %.1f MiB\n",h.uordblks/M,_newlib_heap_size_user/M,u(VGL_MEM_RAM),u(VGL_MEM_VRAM),u(VGL_MEM_PHYCONT),k.size_user/M,k.size_cdram/M); }
 static int hiloSon(SceSize,void*){ int p=sceAudioOutOpenPort(SCE_AUDIO_OUT_PORT_TYPE_MAIN,1024,48000,SCE_AUDIO_OUT_MODE_STEREO); if(p<0) return 0;
     static int16_t b[2][2048]; for(int i=0;;i^=1){ M(b[i],1024); sceAudioOutOutput(p,b[i]); } }
 void sonido(void(*f)(int16_t*,int)){ M=f; int t=sceKernelCreateThread("sonido",hiloSon,0x10000100-20,0x10000,0,SCE_KERNEL_CPU_MASK_USER_1,nullptr); if(t>=0) sceKernelStartThread(t,0,nullptr); }
