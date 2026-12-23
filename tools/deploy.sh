@@ -6,6 +6,7 @@ VA=tools/va.sh
 p=$(pwd -W 2>/dev/null || pwd); d=${p:0:1}; W="/mnt/${d,,}${p:2}"
 snap=$($VA system snapshot)
 echo "$snap" | grep -o '"ip_address": *"[^"]*"' | head -1
+[ -n "$snap" ] && echo "$snap" | grep -q "\"status\": *\"ok\"" || { echo "la consola no responde al agente; no sigo"; exit 1; }
 echo "$snap" | grep -q '"title_id": *null' || echo "aviso: hay una app en primer plano (¿el usuario está jugando?)"
 $VA app close "$TITLE_ID" >/dev/null 2>&1; sleep 3
 name="$(basename "$VPK" .vpk)_$(date +%m%d%H%M%S).vpk"

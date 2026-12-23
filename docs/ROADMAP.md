@@ -12,24 +12,53 @@ Consola: permitida desde el 23-12-2026 (antes, solo Vita3K). Primera prueba en u
 | Menú MODS (SELECT+START) y volver al juego | ✅ |
 | 60 fps en menú y en la primera sala de discos | ✅ (solo esas zonas) |
 | Sonido | ⬜ no se puede oír a distancia |
-| Resto de salas, jefes, desafíos, créditos | ⬜ |
+| Las 108 salas se abren unos segundos cada una, sin fallos | ✅ |
+| Los 5 jefes, creados a la fuerza: se crean y mueren sin colgar el juego | ✅ (no jugados) |
+| 60 fps en todas las salas | ⚠️ no: ver «Recorrido de salas y jefes» |
+| Desafíos, créditos | ⬜ |
 
 - Primer arranque: unos 140 s (117 s convirtiendo 82 páginas de textura). Siguientes: unos 20 s (8,3 s en texturas).
 - En partida: lógica 2-6 ms y dibujo 4-9 ms de media cada 5 s; la peor suma vista, 17,1 ms (mirar el recorrido de salas). Menú con estrellas: dibujo ~9 ms (6 ms son las estrellas).
 - Memoria en la primera sala de discos: VRAM 95,4 MiB (límite 112); RAM: montón 29 MiB + vitaGL 48 MiB.
 
+### Recorrido de salas y jefes (23-12-2026, consola)
+Unos 3 s por sala, solo, sin jugarla. Tiempo = lógica + dibujo (para 60 fps: menos de 16,7 ms).
+- Salas: 108 de 108 sin fallos. Mitad de las salas por debajo de 16,6 ms; 52 pasan de 16,8 ms; 26 de 20 ms; 2 de 33 ms. Solo 21 salas tienen menos del 10 % de cuadros lentos. Todas salen como `[CPU-bound]`.
+- Peores: columnas 21-27 del mapa (salas 27,9-11, 28,10, 26,10-11, 6,10-11): dibujo 24-28 ms (unos 30-35 fps), 150-250 llamadas de dibujo.
+- Parones de hasta 0,86 s (sala 6,11; otras, 0,17-0,23 s). En el peor cuadro visto, `BotDrawCont` (el fondo) gastaba 123 ms y el menú de pausa 15 ms.
+- Jefes (mientras vive): 1 → 11-12 ms; 2 → 11-14 ms; 3 → 25-29 ms (no llega a 60); 4 → 10-11 ms; 5 → 11-17 ms.
+- Jefe 5 forzado fuera de su sala: aviso `lectura de 'ability' en una instancia que no existe`; probablemente por forzarlo (el recorrido de salas no dio ningún aviso). Sin comprobar jugando.
+- Memoria: montón hasta 48 MiB de 128, vitaGL RAM 50 MiB, VRAM 95,4 MiB (límite 112).
+- Al cargar una partida guardada en la sala final «THE PATH», se ve negra salvo la interfaz. No sé si es así en el original: falta reproducirlo en PC con esa misma partida.
+
+### Paredes que ondulan y parón al morir (23-12-2026, consola PCH-1001)
+Cuadro lento = lógica + dibujo por encima de 16,6 ms. El «antes» es el recorrido de 108 salas. Los jugadores automáticos mueren en momentos distintos, así que el porcentaje varía entre pruebas.
+| Qué | Antes | Ahora | Estado |
+|---|---|---|---|
+| Dibujo en 27,9 · 27,10 · 27,11 | 25,9 · 26,3 · 27,8 ms | 7-10 · 10,5 · 10,1-10,6 ms | ✅ |
+| Dibujo en 26,10 · 26,11 | 26,0 · 26,0 ms | 8,8-10,5 · 10,2 ms | ✅ |
+| Dibujo en 6,10 · 6,11 | 24,3 · 23,2 ms | 8,5 · 8,8 ms | ✅ (VPK `6b16e379`) |
+| Cuadros lentos en esas salas | todos | 1-9 % en 6,10, 6,11 y 27,9; 7-35 % en 26,10, 26,11, 27,10 y 27,11 | ✅ aún no son 60 fps fijos |
+| Imagen en que se muere | unos 600 ms | unos 225 ms (1 392 000 → 454 000 instrucciones) | ✅ |
+| Jefe 3 forzado | 25-29 ms | 27 y 12,8 ms en dos tramos de 300 pasos (VPK `6b16e379`) | ✅ sin arreglar |
+
+- El parón largo es **al morir**, no al entrar en sala. Quedan unos 110 ms al preparar el guardado (`json_encode` y lo que lo rodea) y unos 80 ms en estadísticas y logros.
+- Los atajos dan lo mismo que el original: 108 salas con `RM_COMPARA=1`, 0 diferencias. La partida guardada tiene los mismos datos con y sin atajos (comprobado en PC).
+- La consola anterior (PCH-1101) rechaza la identidad de este PC (`unknown ca`): hay que emparejarla otra vez con OK en su pantalla. Se usa la de `tools/local.env`.
+
 ## Qué falta
 | Lo puede hacer la IA | Solo el usuario | Abierto |
 |---|---|---|
-| Jugar enteros desafíos y finales, como un jugador (solo probados por partes: ver «Comprobado») | Probar el sonido y jugar en la consola | ¿60 fps en consola? Sin medir |
+| Subir a 60 fps las salas que sigan lentas y el jefe 3 (marcador `PauseCont`, 2-8 ms; `scrDrawRoomTop` y `scrKeyContStep`); bajar más el parón al morir; repetir el recorrido de 108 salas; mirar la sala negra «THE PATH» | Emparejar otra vez la PCH-1101 (OK en la consola), si se quiere usar | — |
+| Jugar enteros desafíos y finales, como un jugador (solo probados por partes: ver «Comprobado») | Probar el sonido y jugar en la consola | ¿60 fps en todo? No: faltan las salas lentas |
 | — | Aceptar en la consola el permiso de `ux0:data/diskroom` si lo pide | ¿Se nota el guardado? Escribe 2 archivos de 1 MiB, ya en un hilo aparte |
 | — | Icono y arte propios (opcional) | Las 4 letras del sistema: sin ver (Vita3K no trae esos archivos; ahí se queda la original) |
 
 ## Comprobado (23-12-2026)
 | Qué | PC | Vita3K | Vita |
 |---|---|---|---|
-| 108 salas, unos segundos cada una, sin fallos | 🖥️ | 🖥️ | ⬜ |
-| Los 5 jefes: aparecen, y mueren al quitarles la vida (el 2, al aguantar el tiempo) | 🖥️ | ⬜ | ⬜ |
+| 108 salas, unos segundos cada una, sin fallos | 🖥️ | 🖥️ | ✅ |
+| Los 5 jefes: aparecen, y mueren al quitarles la vida (el 2, al aguantar el tiempo) | 🖥️ | ⬜ | ✅ (forzados) |
 | Créditos enteros y, al acabar, modo difícil desbloqueado (creando el objeto a mano, no ganando la partida) | 🖥️ | ⬜ | ⬜ |
 | Menú de los 8 desafíos | 🖥️ | ⬜ | ⬜ |
 | Guardado en segundo plano: morir y guardar (en PC, también salir y continuar) | 🖥️ | 🖥️ | ⬜ |
@@ -67,6 +96,9 @@ Dos parones sueltos en Vita3K, ninguno repetido al volver a probar: 5,9 s en la 
 ## Última build
 | Fecha | VPK (SHA-256) | RAM pico | VRAM pico | fps | Relojes | Estado |
 |---|---|---|---|---|---|---|
+| 23-12-2026 | `build/vita/disco.vpk`, 2,4 MB, `1218062d…6b08` (paredes, registro en otro hilo, guardado y mejores tiempos) | montón 34 + vitaGL 48 MiB (5 salas) | 95,4 MiB | ver «Paredes que ondulan…» | 444/222 | ✅ consola |
+| 23-12-2026 | `build/vita/disco.vpk`, 2,4 MB, `6b16e379…cefe` (paredes con rejilla hecha, registro en otro hilo, atajos del guardado) | montón 38 + vitaGL 48 MiB | 95,4 MiB | íd. | 444/222 | ✅ consola |
+| 23-12-2026 | `build/vita/disco.vpk`, 2,4 MB, `b754efd3…e72e` (no deja dormir la consola si hay `prueba.txt`) | montón 48 + vitaGL 50 MiB | 95,4 MiB | 108 salas y 5 jefes: ver «Recorrido» | 444/222 | ✅ consola |
 | 23-12-2026 | `build/vita/disco.vpk`, 2,4 MB, `d7f8034f…dd72` (añade el registro de memoria) | montón 29 + vitaGL 48 MiB | 95,4 MiB | 60 en menú y primera sala | 444/222 | ✅ consola |
 | 23-12-2026 | `build/vita/disco.vpk`, 2,4 MB, `1027e8be…0fde` | sin medir | 81 MiB de texturas, más las de la letra elegida | sin medir en consola | — | 🖥️ solo Vita3K (menú y sala inicial, 55 s a 60 fps) |
 | 23-12-2026 | `build/vita/disco.vpk`, 2,4 MB, `e26cf0d0…3c9cbb` (sin los medidores por objeto añadidos después) | sin medir | 81 MiB de texturas, más las de la letra elegida | sin medir en consola | — | 🖥️ solo Vita3K (menú, sala inicial, morir y guardar, MODS) |

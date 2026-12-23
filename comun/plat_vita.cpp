@@ -29,8 +29,13 @@ namespace plat {
 // Se elige en el menu MODS. "Solo arriba" deja libre el centro y la mitad de abajo, donde descansan los dedos (como en Valdis).
 static int tactil=2; static bool soloArriba=true; void ponTactil(int m){ tactil=m==0?0:m==3?1:2; soloArriba=m==1; }
 static void(*M)(int16_t*,int);
+// El registro lo escribe otro hilo: cada linea tardaba 15-20 ms en la tarjeta y paraba el juego (al morir salen mas de diez). Los errores se escriben al momento.
+static std::string pend; static Cerrojo& muReg(){ static Cerrojo c; return c; } static Cerrojo& muArch(){ static Cerrojo c; return c; }
+static void vuelcaReg(){ muArch().lock(); std::string t; muReg().lock(); t.swap(pend); muReg().unlock(); if(!t.empty()){ static bool ya=false; SceUID h=sceIoOpen(CARPETA "/registro.txt",SCE_O_WRONLY|SCE_O_CREAT|(ya?SCE_O_APPEND:SCE_O_TRUNC),0666); ya=true; if(h>=0){ sceIoWrite(h,t.data(),t.size()); sceIoClose(h); } } muArch().unlock(); }
+static void hiloReg(){ for(;;){ sceKernelDelayThread(100*1000); vuelcaReg(); } }
 void registro(const char* f,...){ va_list a; char b[1056]; int h0=snprintf(b,32,"%7.2f ",sceKernelGetProcessTimeWide()/1e6); va_start(a,f); vsnprintf(b+h0,sizeof b-h0,f,a); va_end(a); sceClibPrintf("%s",b);
-    static bool ya=false; SceUID h=sceIoOpen(CARPETA "/registro.txt",SCE_O_WRONLY|SCE_O_CREAT|(ya?SCE_O_APPEND:SCE_O_TRUNC),0666); ya=true; if(h>=0){ sceIoWrite(h,b,strlen(b)); sceIoClose(h); } }
+    muReg().lock(); pend+=b; static bool hay=false; const bool crea=!hay; hay=true; muReg().unlock(); if(crea) hilo(hiloReg,2);
+    if(crea||!strncmp(f,"[error]",7)||!strncmp(f,"[vigia]",7)) vuelcaReg(); }
 bool iniciar(const char*){
     scePowerSetArmClockFrequency(444); scePowerSetBusClockFrequency(222); scePowerSetGpuClockFrequency(222); scePowerSetGpuXbarClockFrequency(166); sceKernelChangeThreadCpuAffinityMask(sceKernelGetThreadId(),SCE_KERNEL_CPU_MASK_USER_0);
     sceIoMkdir("ux0:data",0777); sceIoMkdir(CARPETA,0777); sceIoMkdir(CARPETA "/partidas",0777); sceIoMkdir(CARPETA "/cache",0777);
@@ -40,6 +45,7 @@ bool iniciar(const char*){
     glViewport(0,0,960,544); glBase(); return true;
 }
 bool cuadro(Mando& m){
+    { static int prueba=-1; if(prueba<0){ SceIoStat st; prueba=sceIoGetstat(CARPETA "/prueba.txt",&st)>=0; } if(prueba) sceKernelPowerTick(SCE_KERNEL_POWER_TICK_DEFAULT); } // pruebas largas sin tocar la consola: que no se duerma
     SceCtrlData c{}; sceCtrlPeekBufferPositive(0,&c,1); uint32_t b=0;
     static const uint32_t t[][2]={{SCE_CTRL_UP,ARR},{SCE_CTRL_DOWN,ABA},{SCE_CTRL_LEFT,IZQ},{SCE_CTRL_RIGHT,DER},{SCE_CTRL_CROSS,CRUZ},{SCE_CTRL_CIRCLE,CIRC},{SCE_CTRL_SQUARE,CUAD},{SCE_CTRL_TRIANGLE,TRI},{SCE_CTRL_LTRIGGER,BOT_L},{SCE_CTRL_RTRIGGER,BOT_R},{SCE_CTRL_START,START},{SCE_CTRL_SELECT,SELECT}};
     for(auto& x:t) if(c.buttons&x[0]) b|=x[1];
@@ -50,7 +56,7 @@ bool cuadro(Mando& m){
 }
 void presentar(){ vglSwapBuffers(GL_FALSE); }
 void sinEspera(){}
-void cerrar(){ sceKernelExitProcess(0); }
+void cerrar(){ vuelcaReg(); sceKernelExitProcess(0); }
 static int arranca(SceSize,void* a){ (*(void(**)())a)(); return sceKernelExitDeleteThread(0); }
 void hilo(void(*f)(),int n){ int t=sceKernelCreateThread("carga",arranca,0x10000100+8,0x20000,0,SCE_KERNEL_CPU_MASK_USER_0<<n,nullptr); if(t>=0) sceKernelStartThread(t,sizeof f,&f); }
 void duerme(int ms){ sceKernelDelayThread(ms*1000); }
