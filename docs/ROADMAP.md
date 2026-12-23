@@ -80,6 +80,22 @@ Dos parones sueltos en Vita3K, ninguno repetido al volver a probar: 5,9 s en la 
 - Con otra compilación en marcha en el PC, las mismas escenas daban 6-8,5 ms. Medir siempre con el PC libre. Los 9-17 ms del recorrido de 108 salas no se han vuelto a medir así.
 - Los atajos dan lo mismo que el original: `RM_COMPARA=1` compara resultado, estado y, desde hoy, **todo lo que se pinta**. 80 salas, en inglés y español, sin diferencias.
 
+### Marcador más ligero (23-12-2026, consola, mismo recorrido antes y después)
+El texto de los objetivos se parte y se pinta de una pasada (`textoObjetivos` en `runner/dib.cpp`), y son nativas tres consultas muy repetidas: `__view_get`, `timer_get` (parado) y `loc`. En PC, 108 salas con `RM_COMPARA=1`: 0 diferencias.
+
+| Sala | Dibujo antes → ahora | Imágenes lentas antes → ahora |
+|---|---|---|
+| 27,9 | 10,4 → 9,0 ms | 27/350 → 22/352 |
+| 27,10 | 10,5 → 9,2 ms | 64/321 → 43/328 |
+| 27,11 | 10,6 → 9,4 ms | 112/325 → 40/341 |
+| 26,10 | 10,5 → 8,8 ms | 65/290 → 6/292 |
+| 26,11 | 10,2 → 9,1 ms | 80/262 → 47/267 |
+| 6,10 | 8,5 → 7,2 ms | 2/329 → 1/329 |
+| 6,11 | 8,8 → 7,4 ms | 29/318 → 16/325 |
+
+El «antes» de 6,10 y 6,11 es de un VPK anterior. El marcador pasa de unos 4-6 ms a 3-4,7. Parón al morir: 205-214 ms. Jefe 3, sin arreglar: tramos de 26, 15 y 15 ms.
+**Recortes permitidos** por el usuario si hacen falta: partículas, efectos y resolución. Lo que limita hoy es la CPU, así que bajar la resolución ayudaría poco.
+
 ## Objetivo de rendimiento
 **60 fps** (pedido del usuario, 23-12-2026), con la lógica siempre a 60 pasos por segundo. Si hay que recortar: efectos y partículas; nunca controles, daño, choques ni ritmo. Sin medir todavía.
 
@@ -97,6 +113,7 @@ Dos parones sueltos en Vita3K, ninguno repetido al volver a probar: 5,9 s en la 
 | Fecha | VPK (SHA-256) | RAM pico | VRAM pico | fps | Relojes | Estado |
 |---|---|---|---|---|---|---|
 | 23-12-2026 | `build/vita/disco.vpk`, 2,4 MB, `1218062d…6b08` (paredes, registro en otro hilo, guardado y mejores tiempos) | montón 34 + vitaGL 48 MiB (5 salas) | 95,4 MiB | ver «Paredes que ondulan…» | 444/222 | ✅ consola |
+| 23-12-2026 | `build/vita/disco.vpk`, 2,4 MB, `07f3fe33…2a2d` (marcador, vista, temporizadores y textos) | montón 35 + vitaGL 48 MiB (7 salas) | 95,4 MiB | ver «Marcador más ligero» | 444/222 | ✅ consola |
 | 23-12-2026 | `build/vita/disco.vpk`, 2,4 MB, `6b16e379…cefe` (paredes con rejilla hecha, registro en otro hilo, atajos del guardado) | montón 38 + vitaGL 48 MiB | 95,4 MiB | íd. | 444/222 | ✅ consola |
 | 23-12-2026 | `build/vita/disco.vpk`, 2,4 MB, `b754efd3…e72e` (no deja dormir la consola si hay `prueba.txt`) | montón 48 + vitaGL 50 MiB | 95,4 MiB | 108 salas y 5 jefes: ver «Recorrido» | 444/222 | ✅ consola |
 | 23-12-2026 | `build/vita/disco.vpk`, 2,4 MB, `d7f8034f…dd72` (añade el registro de memoria) | montón 29 + vitaGL 48 MiB | 95,4 MiB | 60 en menú y primera sala | 444/222 | ✅ consola |
