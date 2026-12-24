@@ -195,6 +195,21 @@ Lanza unos dos sonidos por imagen y se juntan 40 voces (el tope). Mezclarlas tar
 - ✅ Consola: se instala sin error y el juego arranca.
 - ⬜ Ver en la consola la burbuja y el LiveArea. Si sale el dibujo viejo, reiniciar la consola.
 
+### Cuentas de salas y textos de tutorial en código propio (24-12-2026, consola .76, VPK `acd7ef5a`)
+`scrGetTotalRoom`, `scrGetTotalRoomsOver`, `scrDrawTutorialText` y `scrDrawTutorialTextWidth` (`runner/atajos.cpp`; con teclado, el texto lo hace el original).
+- 🖥️ PC, 108 salas con dos partidas (la del PC y la de la consola): 0 diferencias.
+- ✅ Consola, versión anterior (`6db32a70`) contra nueva, misma partida, orden A-B-B-A:
+
+| Sala | Lógica + dibujo: antes → ahora | Imágenes lentas: antes → ahora |
+|---|---|---|
+| 11,7 | 17,8-17,9 → 16,7-16,8 ms | 48-52 % → 36 % |
+| 11,8 | 17,7-18,1 → 16,6-16,9 ms | 51-54 % → 36-38 % |
+| 29,8 | 17,1 → 16,5-17,0 ms | 55-58 % → 40-50 % |
+| 31,8 | 17,5-17,6 → 17,1-17,3 ms | 57-58 % → 34-45 % |
+
+- **Siguen sin llegar a 60 fijos:** la media está justo en el límite de 16,7 ms.
+- Arreglada la comparación (`RM_COMPARA`): si una función comparada llamaba a otra con atajo, dejaba de anotar lo pintado después. Las comparaciones de pintado anteriores pudieron quedarse cortas en esos casos; las de ahora, no.
+
 ## Objetivo de rendimiento
 **60 fps** (pedido del usuario, 23-12-2026), con la lógica siempre a 60 pasos por segundo. Si hay que recortar: efectos y partículas; nunca controles, daño, choques ni ritmo. Sin medir todavía.
 
@@ -211,6 +226,7 @@ Lanza unos dos sonidos por imagen y se juntan 40 voces (el tope). Mezclarlas tar
 ## Última build
 | Fecha | VPK (SHA-256) | RAM pico | VRAM pico | fps | Relojes | Estado |
 |---|---|---|---|---|---|---|
+| 24-12-2026 | `build/vita/disco.vpk`, `acd7ef5a…1a7` (cuentas de salas y textos de tutorial) | montón 35,5 + vitaGL 50,2 MiB | 95,6 MiB | ver «Cuentas de salas…» | 444/222 | ✅ consola |
 | 23-12-2026 | `build/vita/disco.vpk`, 2,6 MB, `6db32a70…e583` (atajos del marcador y baldosas, mezcla de sonido, LiveArea) | montón 37,6 + vitaGL 48,4 MiB | 95,4 MiB | ver «Marcador, baldosas y mezcla de sonido» | 444/222 | ✅ consola: arranca; medido con `41ce1f4e`, mismo código sin LiveArea |
 | 23-12-2026 | `build/vita/disco.vpk`, 2,4 MB, `1218062d…6b08` (paredes, registro en otro hilo, guardado y mejores tiempos) | montón 34 + vitaGL 48 MiB (5 salas) | 95,4 MiB | ver «Paredes que ondulan…» | 444/222 | ✅ consola |
 | 23-12-2026 | `build/vita/disco.vpk`, 2,4 MB, `07f3fe33…2a2d` (marcador, vista, temporizadores y textos) | montón 35 + vitaGL 48 MiB (7 salas) | 95,4 MiB | ver «Marcador más ligero» | 444/222 | ✅ consola |
