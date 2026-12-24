@@ -79,7 +79,7 @@ Mismo recorrido que el primero (unos 3 s por sala, sin jugarla). Tiempo = lógic
 ### Récords de la consola (23-12-2026)
 Sin Steam, el recuadro de la derecha decía «NOT CONNECTED». Ahora lista tus 20 mejores intentos de cada sala y velocidad, con la fecha, y el tiempo del equipo del juego (opción «dev team times»). El último intento sale en rojo. Se guardan en `records.txt`, junto a la partida, en otro hilo.
 - 🖥️ Visto en PC: aparece el recuadro, se anota cada muerte y se conserva el mejor tiempo que ya tenía la partida.
-- ⬜ Sin ver en la consola.
+- ✅ Visto en la consola (VPK 1f31e8c5): se anota cada muerte, el último sale en rojo, los récords siguen al reabrir el juego y el marcador va a 52-60 imágenes por segundo. La partida se devolvió igual que estaba.
 - No son los récords de Steam: no se sube ni se baja nada.
 
 ## Qué falta
