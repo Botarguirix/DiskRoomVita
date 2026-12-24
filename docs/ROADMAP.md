@@ -46,6 +46,42 @@ Cuadro lento = lógica + dibujo por encima de 16,6 ms. El «antes» es el recorr
 - Los atajos dan lo mismo que el original: 108 salas con `RM_COMPARA=1`, 0 diferencias. La partida guardada tiene los mismos datos con y sin atajos (comprobado en PC).
 - La consola anterior (PCH-1101) rechaza la identidad de este PC (`unknown ca`): hay que emparejarla otra vez con OK en su pantalla. Se usa la de `tools/local.env`.
 
+### Segundo recorrido de las 108 salas (23-12-2026, consola, VPK `6f50f6b1`)
+Mismo recorrido que el primero (unos 3 s por sala, sin jugarla). Tiempo = lógica + dibujo.
+
+| | Primer recorrido | Ahora |
+|---|---|---|
+| Salas sin fallos | 108 | 108 |
+| Mediana | 16,6 ms | 13,0 ms |
+| 9 de cada 10 salas por debajo de | 27,4 ms | 17,9 ms |
+| Salas por encima de 16,6 ms · 20 ms · 33 ms | 54 · 26 · 2 | 24 · 2 · 0 |
+| Imágenes lentas, en total | 34,6 % | 20,3 % |
+| Salas con menos del 10 % de imágenes lentas | 21 | 36 |
+
+- **Aún no son 60 fps fijos.** Peores: 11,6 a 11,9 (todas las imágenes lentas, dibujo 15-20 ms), 10,14 y 10,15, y el grupo 29-32 (la mitad o más).
+- En 11,6 con más tiempo: fondo (`BotDrawCont`) 6,1 ms y marcador (`PauseCont`) 3,5 ms de 12,6. Candidato: `scrGetTotalRoomsOver` (13 000 instrucciones por imagen, visto en PC) y las 400 estrellas.
+- Parones de unos 0,23 s en 29,6 y 29,7 (al morir).
+- Memoria: montón hasta 51 MiB de 128, vitaGL RAM 50 MiB, VRAM 95,4 MiB. Relojes 444/222.
+
+### Salas 11,6 a 11,9: contador de salas superadas en código propio (23-12-2026, consola, VPK `22d58607`)
+`scrGetTotalRoomsOver` gastaba unas 13 000 instrucciones, dos veces por imagen. En PC, 108 salas con `RM_COMPARA=1`: 0 diferencias (3816 llamadas al contador). El «antes» es el segundo recorrido; el «ahora», una prueba más larga por sala.
+
+| Sala | Dibujo antes → ahora | Imágenes lentas antes → ahora |
+|---|---|---|
+| 11,6 | 14,8 → 11,3 ms | todas → 7 % |
+| 11,9 | 19,6 → 6,2 ms | todas → 6 % |
+| 11,7 | 15,2 → 13,8 ms | todas → 68 % |
+| 11,8 | 16,2 → 14,9 ms | todas → 88 % |
+
+- ✅ 11,6 y 11,9 casi siempre a 60 fps. **11,7 y 11,8 siguen lentas**: falta medir por qué.
+- Siguen sin tocar: 10,14, 10,15 y el grupo 29-32.
+
+### Récords de la consola (23-12-2026)
+Sin Steam, el recuadro de la derecha decía «NOT CONNECTED». Ahora lista tus 20 mejores intentos de cada sala y velocidad, con la fecha, y el tiempo del equipo del juego (opción «dev team times»). El último intento sale en rojo. Se guardan en `records.txt`, junto a la partida, en otro hilo.
+- 🖥️ Visto en PC: aparece el recuadro, se anota cada muerte y se conserva el mejor tiempo que ya tenía la partida.
+- ⬜ Sin ver en la consola.
+- No son los récords de Steam: no se sube ni se baja nada.
+
 ## Qué falta
 | Lo puede hacer la IA | Solo el usuario | Abierto |
 |---|---|---|
