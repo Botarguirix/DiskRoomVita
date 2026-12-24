@@ -91,10 +91,25 @@ Perfil por funciones en la consola (sala 11,7): pintar las 400 estrellas del fon
 - Siguiente: el marcador (`PauseCont`, 3-4 ms), que ahora escribe también la lista de récords.
 - ⬜ Sin medir después del cambio: 10,14, 10,15 y el grupo 29-32. `registro.txt` puede conservar al final líneas de una prueba anterior más larga.
 
+### Salas lentas: el fondo de estrellas entero en código propio (23-12-2026, consola, VPK `cb2a3c46`)
+`scrDrawAllStars` recorría las 400 estrellas con código del juego, una llamada por estrella. Ahora lo hace código propio y salta las que el recorte no pinta.
+- PC, con `estrellas=1`: imagen igual a la del juego sin atajos (salvo el recuadro de récords).
+- ✅ Consola, perfil en 11,7: el fondo de estrellas pasa de ~5 ms (antes de los dos cambios) a ~2-2,5 ms.
+
+| Sala | Dibujo antes → ahora | Imágenes lentas antes → ahora |
+|---|---|---|
+| 11,7 (dos pruebas) | 13,4-14,4 → 12,0-13,4 ms | 48-89 % → 37-51 % |
+| 11,8 (dos pruebas) | 14,7-15,0 → 13,0-13,6 ms | 90-99 % → 47-50 % |
+| 29,8 | 14,0 → 11,4 ms | 56 % → 18 % |
+| 31,8 | 14,0 → 11,9 ms | 59 % → 28 % |
+
+Las cifras de 29,8 y 31,8 de «antes» son del recorrido de 108 salas (3 s por sala; ahora 10 s): comparación aproximada.
+- **Todavía no llegan a 60 fijos.** Siguiente por peso: `scrGetTotalTypeKill`, `scrCheckRoomOpen` y las 25 baldosas (`FloorTile`), ~1,2 ms entre las tres.
+
 ## Qué falta
 | Lo puede hacer la IA | Solo el usuario | Abierto |
 |---|---|---|
-| Subir a 60 fps las salas que sigan lentas; abaratar la mezcla de sonido (10 ms con 40 voces, en otro núcleo) (marcador `PauseCont`, 2-8 ms; `scrDrawRoomTop` y `scrKeyContStep`); bajar más el parón al morir; repetir el recorrido de 108 salas; mirar la sala negra «THE PATH» | Emparejar otra vez la PCH-1101 (OK en la consola), si se quiere usar | — |
+| Subir a 60 fps las salas que sigan lentas; medir versión vieja y nueva en la misma consola (marcador `PauseCont`, 2-8 ms; `scrDrawRoomTop` y `scrKeyContStep`); bajar más el parón al morir; repetir el recorrido de 108 salas; mirar la sala negra «THE PATH» | Emparejar otra vez la PCH-1101 (OK en la consola), si se quiere usar | — |
 | Jugar enteros desafíos y finales, como un jugador (solo probados por partes: ver «Comprobado») | Probar el sonido y jugar en la consola | ¿60 fps en todo? No: faltan las salas lentas |
 | — | Aceptar en la consola el permiso de `ux0:data/diskroom` si lo pide | ¿Se nota el guardado? Escribe 2 archivos de 1 MiB, ya en un hilo aparte |
 | — | Icono y arte propios (opcional) | Las 4 letras del sistema: sin ver (Vita3K no trae esos archivos; ahí se queda la original) |
@@ -154,6 +169,30 @@ Lanza unos dos sonidos por imagen y se juntan 40 voces (el tope). Mezclarlas tar
 - **Falta:** mezclar sigue costando 10 ms de cada 21 en el núcleo 1 cuando hay 40 voces. No frena al juego, pero hay que bajarlo.
 - Perfilador en la consola: `-DPERFIL=ON` en `build/vita_perfil`. Lo más caro del código (jefe 3): `scrCheckRoomOpen` 0,8 ms, `animFX_Step_2` 0,7, `scrKeyContStep` 0,6, paredes 0,9, `scrDrawRoom` 0,4. Las cifras van algo infladas por medir.
 
+### Marcador, baldosas y mezcla de sonido (23-12-2026, VPK `41ce1f4e`)
+- Pasan a código propio (`runner/atajos.cpp`): si una sala está abierta, tipos de muerte, dificultad, idioma y letra, baldosas del suelo y animaciones sueltas. Las estrellas miran una sola vez por imagen lo que tienen en común.
+- 🖥️ PC, 108 salas comparadas con el original: 0 diferencias. Las baldosas solo salen en la sala 11,7 de la partida de prueba (2.475 pasos y 2.500 dibujos iguales).
+- Mezcla de sonido con números enteros (`runner/son.cpp`). 🖥️ PC: 4.000 sonidos al azar, diferencia máxima 0,085 sobre 32.768. Excepciones: al terminar, un sonido puede repetir una muestra; los bucles de menos de 4 muestras cambian.
+- Arreglado: en salas sin tiempos guardados, el recuadro de récords daba «indice 0 fuera del array» y cortaba el dibujo de la pausa.
+- **Ojo al medir:** con `--mapa 60,…` las salas ya visitadas no llegan a borrarse y se siguen pintando (13,10: 167 dibujos con 60 pasos, 87 con 400). Para medir, 400 pasos o más por sala. En `--mapa P,DESDE,HASTA`, `HASTA` no se incluye.
+- ✅ Consola, mezcla de sonido con 39-40 voces: 8,4-8,5 → 3,2-3,5 ms (en otro núcleo, no frena al juego).
+- ⬜ **Las salas lentas no se dan por mejoradas.** «Antes» es de otra consola y con otra partida, y dos pruebas iguales varían mucho. Falta medir la versión vieja y la nueva en la misma consola.
+
+| Sala | Antes (`cb2a3c46`, otra consola): dibujo, lentas | Ahora (`41ce1f4e`, música completa): dibujo, lentas |
+|---|---|---|
+| 11,7 (dos pruebas) | 12,0-13,4 ms, 37-51 % | 13,9-14,5 ms, 70-75 % |
+| 11,8 (dos pruebas) | 13,0-13,6 ms, 47-50 % | 14,3-14,8 ms, 68-87 % |
+| 29,8 | 11,4 ms, 18 % | 12,8 ms, 39 % |
+| 31,8 (dos pruebas) | 11,9 ms, 28 % | 13,1-13,2 ms, 35-38 % |
+
+- A esta consola le faltaban 24 de los 71 archivos de música; ya están copiados. Sin ellos salían cifras algo mejores: no compararlas.
+- Perfil en 11,7: lo siguiente por peso es `scrGetTotalRoom` (1,6 ms), los textos de tutorial (`scrDrawTutorialText` y `scrDrawTutorialTextWidth`, 1,1 ms más sus textos) y las estrellas (1,5 ms).
+
+### Icono y LiveArea (23-12-2026, VPK `6db32a70`)
+- Con las imágenes del usuario (`work/arte`), `tools/make_livearea_personal.py` crea `vita/sce_sys_personal`; las dos carpetas quedan fuera de git. CMake las mete en el VPK si existen: **ese VPK es personal, no se publica**.
+- ✅ Consola: se instala sin error y el juego arranca.
+- ⬜ Ver en la consola la burbuja y el LiveArea. Si sale el dibujo viejo, reiniciar la consola.
+
 ## Objetivo de rendimiento
 **60 fps** (pedido del usuario, 23-12-2026), con la lógica siempre a 60 pasos por segundo. Si hay que recortar: efectos y partículas; nunca controles, daño, choques ni ritmo. Sin medir todavía.
 
@@ -170,6 +209,7 @@ Lanza unos dos sonidos por imagen y se juntan 40 voces (el tope). Mezclarlas tar
 ## Última build
 | Fecha | VPK (SHA-256) | RAM pico | VRAM pico | fps | Relojes | Estado |
 |---|---|---|---|---|---|---|
+| 23-12-2026 | `build/vita/disco.vpk`, 2,6 MB, `6db32a70…e583` (atajos del marcador y baldosas, mezcla de sonido, LiveArea) | montón 37,6 + vitaGL 48,4 MiB | 95,4 MiB | ver «Marcador, baldosas y mezcla de sonido» | 444/222 | ✅ consola: arranca; medido con `41ce1f4e`, mismo código sin LiveArea |
 | 23-12-2026 | `build/vita/disco.vpk`, 2,4 MB, `1218062d…6b08` (paredes, registro en otro hilo, guardado y mejores tiempos) | montón 34 + vitaGL 48 MiB (5 salas) | 95,4 MiB | ver «Paredes que ondulan…» | 444/222 | ✅ consola |
 | 23-12-2026 | `build/vita/disco.vpk`, 2,4 MB, `07f3fe33…2a2d` (marcador, vista, temporizadores y textos) | montón 35 + vitaGL 48 MiB (7 salas) | 95,4 MiB | ver «Marcador más ligero» | 444/222 | ✅ consola |
 | 23-12-2026 | `build/vita/disco.vpk`, 2,4 MB, `6f50f6b1…3fdd` (sonido sin esperas) | montón 33,2 + vitaGL 48,4 MiB (jefe 3) | 95,4 MiB | ver «Jefe 3» | 444/222 | ✅ consola |
