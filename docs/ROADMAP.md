@@ -109,7 +109,7 @@ Las cifras de 29,8 y 31,8 de «antes» son del recorrido de 108 salas (3 s por s
 ## Qué falta
 | Lo puede hacer la IA | Solo el usuario | Abierto |
 |---|---|---|
-| Subir a 60 fps las salas que sigan lentas; medir versión vieja y nueva en la misma consola (marcador `PauseCont`, 2-8 ms; `scrDrawRoomTop` y `scrKeyContStep`); bajar más el parón al morir; repetir el recorrido de 108 salas; mirar la sala negra «THE PATH» | Emparejar otra vez la PCH-1101 (OK en la consola), si se quiere usar | — |
+| Subir a 60 fps las salas que sigan lentas (marcador `PauseCont`, 2-8 ms; `scrDrawRoomTop` y `scrKeyContStep`); bajar más el parón al morir; repetir el recorrido de 108 salas; mirar la sala negra «THE PATH» | Emparejar otra vez la PCH-1101 (OK en la consola), si se quiere usar | — |
 | Jugar enteros desafíos y finales, como un jugador (solo probados por partes: ver «Comprobado») | Probar el sonido y jugar en la consola | ¿60 fps en todo? No: faltan las salas lentas |
 | — | Aceptar en la consola el permiso de `ux0:data/diskroom` si lo pide | ¿Se nota el guardado? Escribe 2 archivos de 1 MiB, ya en un hilo aparte |
 | — | Icono y arte propios (opcional) | Las 4 letras del sistema: sin ver (Vita3K no trae esos archivos; ahí se queda la original) |
@@ -176,15 +176,17 @@ Lanza unos dos sonidos por imagen y se juntan 40 voces (el tope). Mezclarlas tar
 - Arreglado: en salas sin tiempos guardados, el recuadro de récords daba «indice 0 fuera del array» y cortaba el dibujo de la pausa.
 - **Ojo al medir:** con `--mapa 60,…` las salas ya visitadas no llegan a borrarse y se siguen pintando (13,10: 167 dibujos con 60 pasos, 87 con 400). Para medir, 400 pasos o más por sala. En `--mapa P,DESDE,HASTA`, `HASTA` no se incluye.
 - ✅ Consola, mezcla de sonido con 39-40 voces: 8,4-8,5 → 3,2-3,5 ms (en otro núcleo, no frena al juego).
-- ⬜ **Las salas lentas no se dan por mejoradas.** «Antes» es de otra consola y con otra partida, y dos pruebas iguales varían mucho. Falta medir la versión vieja y la nueva en la misma consola.
+- ✅ **Las salas lentas mejoran 1-3 ms por imagen, pero siguen sin llegar a 60 fijos.** Versión anterior (`e6dbbe11`, commit `ab8336e`) contra nueva (`6db32a70`), en la misma consola y con la misma partida, en orden A-B-B-A, dos pruebas de cada una. La mejora incluye el fondo de estrellas en código propio, que va en el mismo commit.
 
-| Sala | Antes (`cb2a3c46`, otra consola): dibujo, lentas | Ahora (`41ce1f4e`, música completa): dibujo, lentas |
+| Sala | Lógica + dibujo: antes → ahora | Imágenes lentas: antes → ahora |
 |---|---|---|
-| 11,7 (dos pruebas) | 12,0-13,4 ms, 37-51 % | 13,9-14,5 ms, 70-75 % |
-| 11,8 (dos pruebas) | 13,0-13,6 ms, 47-50 % | 14,3-14,8 ms, 68-87 % |
-| 29,8 | 11,4 ms, 18 % | 12,8 ms, 39 % |
-| 31,8 (dos pruebas) | 11,9 ms, 28 % | 13,1-13,2 ms, 35-38 % |
+| 11,7 | 20,2-21,0 → 17,8-17,9 ms | 100 % → 48-52 % |
+| 11,8 | 20,0-20,1 → 17,8-18,2 ms | 100 % → 57-58 % |
+| 29,8 | 18,1-18,5 → 17,1-17,2 ms | 97-100 % → 52-58 % |
+| 31,8 | 19,7-19,8 → 17,1-17,4 ms | 100 % → 51-52 % |
+| 11,9 | 12,9-13,0 → 12,6 ms | 5 % → 8 % |
 
+- No comparar con cifras de otra consola u otra partida: con la partida de la .73 las mismas salas salían 2-4 ms más rápidas.
 - A esta consola le faltaban 24 de los 71 archivos de música; ya están copiados. Sin ellos salían cifras algo mejores: no compararlas.
 - Perfil en 11,7: lo siguiente por peso es `scrGetTotalRoom` (1,6 ms), los textos de tutorial (`scrDrawTutorialText` y `scrDrawTutorialTextWidth`, 1,1 ms más sus textos) y las estrellas (1,5 ms).
 
