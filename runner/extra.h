@@ -12,5 +12,6 @@ Val* enMapa(const Val& mapa,const char* clave); // en fn.cpp: valor de un ds_map
 void trasDibujo(const plat::Mando& m);   // "Logros" dentro del menu principal y de la pausa del juego
 void antes();                           // cambios de controles, antes de arrancar el codigo del juego
 bool mitad();                          // opcion: dibujar uno de cada dos cuadros cuando no llega a 60
+bool pocasEstrellas();                 // recorte: en las salas, una de cada dos estrellas del fondo
 bool sobra(int obj);                   // recorte: true en una de cada dos particulas de adorno
 }

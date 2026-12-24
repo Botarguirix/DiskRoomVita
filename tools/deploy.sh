@@ -2,6 +2,7 @@
 # Sube $VPK a la Vita con nombre único, lo instala y lanza $TITLE_ID. Uso: tools/deploy.sh [--no-launch]
 # Reglas: un fs upload sobre un archivo existente no surte efecto -> nombre único; nunca fs trash sobre rutas reutilizadas.
 cd "$(dirname "$0")/.."; . tools/local.env
+[ -n "$VPKX" ] && VPK=$VPKX   # otro VPK solo esta vez (p. ej. el de perfil)
 VA=tools/va.sh
 p=$(pwd -W 2>/dev/null || pwd); d=${p:0:1}; W="/mnt/${d,,}${p:2}"
 snap=$($VA system snapshot)

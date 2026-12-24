@@ -82,6 +82,15 @@ Sin Steam, el recuadro de la derecha decía «NOT CONNECTED». Ahora lista tus 2
 - ✅ Visto en la consola (VPK 1f31e8c5): se anota cada muerte, el último sale en rojo, los récords siguen al reabrir el juego y el marcador va a 52-60 imágenes por segundo. La partida se devolvió igual que estaba.
 - No son los récords de Steam: no se sube ni se baja nada.
 
+### Salas lentas: estrellas y tiempos (23-12-2026, consola, VPK `39a8cb57`)
+Perfil por funciones en la consola (sala 11,7): pintar las 400 estrellas del fondo costaba ~3-4 ms por imagen.
+- Recorte: en la partida se tratan la mitad de las estrellas (menú MODS «Estrellas», o `estrellas=1` en `mods.ini` para tener todas). En el título, todas.
+- `scrTimer` con código propio. PC: 14 266 llamadas comparadas, 0 diferencias.
+- ✅ El fondo (`BotDrawCont`) baja de ~6,7-7,1 a ~5,0-5,6 ms en las salas 11,x.
+- **11,7 y 11,8 siguen lentas**: dibujo 14-15 ms + lógica 4 ms. El porcentaje de imágenes lentas cambia mucho de una prueba a otra (11,7: 48 % y 89 % con casi el mismo código), así que no se da por mejorado.
+- Siguiente: el marcador (`PauseCont`, 3-4 ms), que ahora escribe también la lista de récords.
+- ⬜ Sin medir después del cambio: 10,14, 10,15 y el grupo 29-32. `registro.txt` puede conservar al final líneas de una prueba anterior más larga.
+
 ## Qué falta
 | Lo puede hacer la IA | Solo el usuario | Abierto |
 |---|---|---|
@@ -175,3 +184,4 @@ Lanza unos dos sonidos por imagen y se juntan 40 voces (el tope). Mezclarlas tar
 ## Recortes hechos (desactivables)
 | Recorte | Por qué | Cómo se desactiva |
 |---|---|---|
+| Mitad de las estrellas del fondo en las salas | ~1,5 ms por imagen en las salas del espacio | MODS → «Estrellas: todas» |
