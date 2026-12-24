@@ -210,6 +210,13 @@ Lanza unos dos sonidos por imagen y se juntan 40 voces (el tope). Mezclarlas tar
 - **Siguen sin llegar a 60 fijos:** la media está justo en el límite de 16,7 ms.
 - Arreglada la comparación (`RM_COMPARA`): si una función comparada llamaba a otra con atajo, dejaba de anotar lo pintado después. Las comparaciones de pintado anteriores pudieron quedarse cortas en esos casos; las de ahora, no.
 
+### Versión pública y preparador (24-12-2026)
+- `-DPUBLICO=ON` (`bash tools/vita.sh publico`): sin `runner/atajos.cpp` ni `runner/atajos_dib.inc` (funciones del juego rehechas) y con arte propio (`vita/sce_sys_publico`). Lo propio (récords de consola y pausa del golpe) pasa a `runner/consola.cpp`.
+- `PREPARAR.bat` copia los originales desde Steam (comprueba el SHA-256 de `data.win`; no convierte nada). `bash tools/paquete_publico.sh` arma `dist/DiscRoomVita.zip`.
+- 🖥️ Copia limpia sin atajos: compila; 108 salas sin errores. Tu versión tras separar el código: 108 salas, 0 diferencias.
+- ✅ Consola .73, VPK público `af47e3e1`: **muy lento en las salas pesadas, unas 25 imágenes por segundo** `[CPU-bound]`: 11,7 lógica 4,4 + dibujo 36,6 ms; 11,8 4,4 + 35,5; 29,8 5,9 + 26,3 (un parón de 0,49 s). Todas las imágenes lentas. Memoria: montón 33,7 + vitaGL 50,2 MiB, VRAM 95,6.
+- ⬜ Sin publicar. Sin probar: menú y primeras salas con el VPK público, el preparador en otro PC. Desde v0.1.0 `atajos.cpp` y `atajos_dib.inc` no están en el repositorio (solo en este PC, sin control de versiones); siguen en el historial anterior, igual que la portada oficial.
+
 ### Marcador a 30, espera a la gráfica y pintado fuera de pantalla (24-12-2026, consola .73, VPK `be7a699b`)
 **Marcador a 30** (menú MODS «Marcador», activado de serie; `marcador=1` en `mods.ini` lo deja a 60): jugando, `PauseCont` repinta su superficie una imagen de cada dos. No se salta en pausa, muerte, portada, con el marcador entrando ni con un botón recién pulsado. Recorte visible: reloj, récords y flechas de aparición se refrescan a 30.
 - 🖥️ PC: capturas iguales a las de 60 salvo 5 puntos en una de 20.

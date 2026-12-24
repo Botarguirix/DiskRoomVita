@@ -37,12 +37,17 @@ bool logro(const std::string& id){ return ganados.count(id)>0; }
 void gana(const std::string& id){ if(!ganados.insert(id).second) return; guardaLogros(); std::string n=id; for(auto& l:L) if(l.id==id) n=l.nom; avisos.push_back(n); registro("[logro] %s\n",id.c_str()); }
 
 static const int OPC=9;
-static void toca(int o,int d){ if(o==0){ if(d==0){ lista=true; arriba=0; } return; } int s=d<0?-1:1; if(o==1) panel=(panel+s+4)%4; if(o==2) verFps=!verFps; if(o==3) recorte=!recorte; if(o==4) rapido=!rapido; if(o==5){ int N=letras::total(); letraN=(letraN+s+N)%N; letraNo=!letras::elige(letraN); cambiaLetra(); } if(o==6) todasEstrellas=!todasEstrellas; if(o==7) marcador60=!marcador60; if(o==8){ if(d==0) abierto=false; return; } aplica(); guarda(); }
+#ifdef SIN_RAPIDOS
+static const int VIS=7; static int opcion(int i){ return i==6?8:i; }   // sin atajos no existen "Estrellas" ni "Marcador"
+#else
+static const int VIS=9; static int opcion(int i){ return i; }
+#endif
+static void toca(int v,int d){ const int o=opcion(v); if(o==0){ if(d==0){ lista=true; arriba=0; } return; } int s=d<0?-1:1; if(o==1) panel=(panel+s+4)%4; if(o==2) verFps=!verFps; if(o==3) recorte=!recorte; if(o==4) rapido=!rapido; if(o==5){ int N=letras::total(); letraN=(letraN+s+N)%N; letraNo=!letras::elige(letraN); cambiaLetra(); } if(o==6) todasEstrellas=!todasEstrellas; if(o==7) marcador60=!marcador60; if(o==8){ if(d==0) abierto=false; return; } aplica(); guarda(); }
 bool paso(Mando& m,double ms){ static double rep=0; msM+=(std::min(ms,200.)-msM)*.05; if(!avisos.empty()){ avisoT+=ms/1000; if(avisoT>4){ avisos.erase(avisos.begin()); avisoT=0; } }
     if(!abierto){ if(suelta){ if(m.b) { m.b=m.pulsado=0; m.mb=0; return false; } suelta=false; } if((m.b&SELECT)&&(m.b&START)&&(m.pulsado&(SELECT|START))){ abierto=true; lista=false; cur=0; m.pulsado=0; ult=m.b; rep=0; return true; } return false; }
     uint32_t p=m.b&~ult; if(m.ly<-.6f) p|=0; uint32_t dir=m.b&(ARR|ABA|IZQ|DER); if(dir&&dir==(ult&(ARR|ABA|IZQ|DER))){ rep+=ms; if(rep>350){ p|=dir&(ARR|ABA); rep-=90; } } else rep=0; ult=m.b;
     if(lista){ int N=(int)L.size(),V=7; if(p&ARR) arriba--; if(p&ABA) arriba++; if(p&(IZQ|BOT_L)) arriba-=V; if(p&(DER|BOT_R)) arriba+=V; arriba=std::max(0,std::min(arriba,N-V)); if(p&(CIRC|CRUZ)){ lista=false; } }
-    else{ if(p&ARR) cur=(cur+OPC-1)%OPC; if(p&ABA) cur=(cur+1)%OPC; if(p&IZQ) toca(cur,-1); if(p&DER) toca(cur,1); if(p&CRUZ) toca(cur,0); if((p&CIRC)||((p&(SELECT|START))&&(m.b&SELECT)&&(m.b&START))) abierto=false; }
+    else{ if(p&ARR) cur=(cur+VIS-1)%VIS; if(p&ABA) cur=(cur+1)%VIS; if(p&IZQ) toca(cur,-1); if(p&DER) toca(cur,1); if(p&CRUZ) toca(cur,0); if((p&CIRC)||((p&(SELECT|START))&&(m.b&SELECT)&&(m.b&START))) abierto=false; }
     if(!abierto) suelta=true; m.b=m.pulsado=0; m.mb=0; return true; }
 
 // Particulas que solo se mueven y se ven: con el recorte se quita una de cada dos
@@ -59,7 +64,7 @@ void dibuja(){ if(!abierto&&avisos.empty()&&!verFps) return; using namespace gfx
         if(lista){ snprintf(b,120,"Logros: %d de %d",g,N); letra(480,54,b,3,ORO,1,1); for(int i=0;i<7&&arriba+i<N;i++){ auto& l=L[arriba+i]; bool si=ganados.count(l.id)>0; float y=104.f+i*52; caja(118,y+4,20,20,si?ORO:0x404844,255); if(!si) caja(121,y+7,14,14,0x0a0a0a,255); letra(156,y-4,l.oculto&&!si?"Logro oculto":l.nom,2.5,si?CLARO:GRIS,1,0); std::string d=l.oculto&&!si?"Sigue jugando para descubrirlo":l.des; if(letraAncho(d,2)<=680) letra(156,y+22,d,2,GRIS,1,0); else{ size_t c=d.rfind(' ',d.size()/2+6); if(c==std::string::npos) c=d.size()/2; letra(156,y+20,d.substr(0,c),1.5,GRIS,1,0); letra(156,y+34,d.substr(c+1),1.5,GRIS,1,0); } } caja(848,104,6,364,0x303632,255); caja(848,104+364.f*arriba/N,6,364.f*7/N,ORO,255); letra(480,472,"Arriba / abajo: mover     Círculo: volver",2,GRIS,1,1); }
         else{ static const char* P[]={"apagado","solo arriba","entero","pantalla de delante"}; letra(480,54,"MODS",4,ORO,1,1); snprintf(b,120,"Logros: %d de %d",g,N); std::string T[OPC]={b,std::string("Gatillos táctiles: ")+P[panel],std::string("Mostrar FPS: ")+(verFps?"sí":"no"),std::string("Partículas: ")+(recorte?"la mitad":"todas"),std::string("Si no llega a 60: ")+(rapido?"pintar a 30":"pintar todo"),"Letra: "+letras::nombre(letraN)+(letraNo&&letraN?" (no está)":""),std::string("Estrellas: ")+(todasEstrellas?"todas":"la mitad"),std::string("Marcador: ")+(marcador60?"a 60":"a 30"),"Volver al juego"};
             const char* A[OPC]={"Ver la lista de logros","Panel trasero: izquierda L2, derecha R2","Cuadros por segundo, arriba a la izquierda","Solo adornos: nunca discos, daño ni choques","El juego no va lento: solo se pintan menos imágenes","Para todo el juego. Más letras: .ttf en la carpeta fuentes","En las salas: la mitad va más ligero","A 30 va más ligero; el juego no cambia",""};
-            for(int i=0;i<OPC;i++){ float y=120.f+i*34; if(i==cur) caja(112,y-5,736,33,0x282828,255); letra(136,y,T[i],3,i==cur?ORO:CLARO,1,0); } letra(480,430,A[cur],2,GRIS,1,1); letra(480,466,"Izq. / der.: cambiar    Cruz: elegir    Círculo: volver",1.75,GRIS,1,1); } }
+            for(int i=0;i<VIS;i++){ float y=120.f+i*34; if(i==cur) caja(112,y-5,736,33,0x282828,255); letra(136,y,T[opcion(i)],3,i==cur?ORO:CLARO,1,0); } letra(480,430,A[opcion(cur)],2,GRIS,1,1); letra(480,466,"Izq. / der.: cambiar    Cruz: elegir    Círculo: volver",1.75,GRIS,1,1); } }
     vaciar(); tocado(); }
 
 void antes(){} void trasDibujo(const Mando&){}

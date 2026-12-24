@@ -41,3 +41,11 @@ tools/local.env
 .codex/
 .vs/
 .vscode/
+
+# Salida de PREPARAR.bat (archivos del juego: nunca a git)
+**/para_la_vita/
+/dist/
+
+# Funciones del juego rehechas: solo en este PC (VPK personal), nunca en el repositorio
+/runner/atajos.cpp
+/runner/atajos_dib.inc

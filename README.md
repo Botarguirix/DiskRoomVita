@@ -4,16 +4,16 @@
 
 Port del Juego DiskRoom para PSVITA
 
-> **En desarrollo.** Ya arranca y se juega en una PS Vita real (probado solo el principio del juego). No hay VPK para descargar.
+> **En desarrollo (versión de prueba).** Arranca y se juega en una PS Vita real, sin haberlo jugado entero. El VPK público está en [Releases](../../releases); en las salas pesadas va a unas 25-30 imágenes por segundo.
 >
-> **Work in progress.** It already boots and plays on a real PS Vita (only the start of the game tested). There is no VPK to download.
+> **Work in progress (test build).** It boots and plays on a real PS Vita; not yet played from start to finish. The public VPK is in [Releases](../../releases); heavy rooms run at about 25-30 fps.
 
 ## Español
 Motor propio en C++ (vitaGL) que lee los archivos originales de **Disc Room** (GameMaker Studio 2.3). Aquí no hay nada del juego: hace falta tu propia copia legal de Steam.
 
 - **Va:** menú, partida, muerte, guardar y continuar; las 108 salas se abren sin fallos; los 5 jefes y los créditos, probados por partes.
 - **Añadidos (menú MODS, SELECT + START):** lista de logros, gatillos táctiles, contador de FPS, partículas y 15 letras libres.
-- **En la consola:** 60 fps en el menú y la primera sala, 95 MiB de VRAM; guarda y continúa. La primera carga tarda unos 140 s; las siguientes, unos 20 s.
+- **En la consola (versión pública):** unas 25-30 imágenes por segundo en las salas pesadas, 96 MiB de VRAM; la primera carga tarda un par de minutos.
 - **Falta:** comprobar el sonido, las demás salas y jefes en la consola, y jugarlo entero de principio a fin.
 
 Estado detallado: [docs/ROADMAP.md](docs/ROADMAP.md) · Pruebas y archivos a copiar: [docs/TESTING.md](docs/TESTING.md) · Viabilidad: [docs/VIABILIDAD.md](docs/VIABILIDAD.md)
@@ -25,12 +25,20 @@ Custom C++ engine (vitaGL) that reads the original **Disc Room** files (GameMake
 
 - **Working:** menu, gameplay, death, saving and continuing; all 108 rooms open without errors; the 5 bosses and the credits, tested piece by piece.
 - **Extras (MODS menu, SELECT + START):** achievement list, touch triggers, FPS counter, particles and 15 free fonts.
-- **On hardware:** 60 fps in the menu and first room, 95 MiB VRAM; saving and continuing work. First boot takes about 140 s, later ones about 20 s.
+- **On hardware (public build):** about 25-30 fps in heavy rooms, 96 MiB VRAM; the first boot takes a couple of minutes.
 - **To do:** check sound, the remaining rooms and bosses on hardware, and play it from start to finish.
 
 Build for the Vita (VitaSDK and vitaGL required): `bash tools/vita.sh`
 
+## Instalar la versión pública / Installing the public build
+El VPK público no lleva nada del juego ni las funciones del juego reescritas, así que va **más lento** que la versión de desarrollo. / The public build contains no game data and no rewritten game functions, so it runs **slower**.
+
+1. Windows: doble clic en `PREPARAR.bat` (busca tu Disc Room de Steam, build 21422241, y copia sus archivos a `para_la_vita/diskroom`, sin convertirlos). / Double-click `PREPARAR.bat`.
+2. Copia `diskroom` a `ux0:data/` y instala el VPK. / Copy `diskroom` to `ux0:data/` and install the VPK.
+
+Compilarlo / Build it: `bash tools/vita.sh publico` · Paquete completo / Full package: `bash tools/paquete_publico.sh` (`dist/DiscRoomVita.zip`)
+
 ## Créditos / Credits
 Disc Room es de sus autores y de Devolver Digital; este proyecto no es oficial. / Disc Room belongs to its authors and Devolver Digital; this is an unofficial project.
-La imagen de portada es arte oficial del juego y pertenece a sus autores. / The cover image is official game art and belongs to its authors.
+La portada, el icono y el LiveArea públicos son dibujos propios. / Cover, icon and LiveArea are original drawings.
 Fuentes / Fonts: SIL OFL, licencias en / licenses in [vita/fuentes/licencias](vita/fuentes/licencias).

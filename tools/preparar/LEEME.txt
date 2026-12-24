@@ -1,0 +1,16 @@
+Disc Room para PS Vita (port no oficial) / Unofficial PS Vita port
+
+NECESITAS: Disc Room comprado en Steam e instalado en tu PC, y una PS Vita con HENkaku, VitaShell y
+libshacccg.suprx (lo habitual en juegos hechos con vitaGL). CapUnlocker es opcional.
+
+1. Doble clic en PREPARAR.bat. Busca tu juego y crea la carpeta para_la_vita\diskroom.
+2. Copia la carpeta diskroom a ux0:data/ de la Vita (queda ux0:data/diskroom/data.win).
+3. Instala DiscRoom.vpk con VitaShell.
+La primera vez tarda un par de minutos en preparar las imagenes; las siguientes, unos 20 segundos.
+
+Esta version va mas lenta que la de desarrollo: en algunas salas baja de 60 imagenes por segundo.
+Los archivos preparados son tuyos: no los compartas.
+
+--- English ---
+You need your own Steam copy. Run PREPARAR.bat, copy the "diskroom" folder to ux0:data/ and install
+DiscRoom.vpk. First boot takes a couple of minutes. Some rooms run below 60 fps. Do not share your game files.
