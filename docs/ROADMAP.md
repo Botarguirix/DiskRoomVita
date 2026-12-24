@@ -119,7 +119,7 @@ Unos 10 s por sala (el segundo fue de 3 s: comparación aproximada). Tiempo = l�
 | Salas con la mitad o más de imágenes lentas | 15 | 0 |
 
 - **Aún no son 60 fps fijos.** Peores (35-39 % lentas): 33,9 · 33,11 · 10,15 · 32,10 · 10,14 · 10,13 · 11,8 · 11,13 · 33,10 · 11,7.
-- Fallo visto en 6 salas: «division por cero» en `disc_Step_2` (el juego calcula `4 / 142.slow` con el tiempo parado al morir). Real entre cero ahora da infinito, como GameMaker. 🖥️ PC sin errores en las salas 4,16 a 7,8. ⬜ Sin comprobar en la consola.
+- Fallo visto en 6 salas: «division por cero» en `disc_Step_2` (el juego calcula `4 / 142.slow` con el tiempo parado al morir). Real entre cero ahora da infinito, como GameMaker. 🖥️ PC sin errores en las salas 4,16 a 7,8. ✅ Consola (VPK `f0ea7160`): 0 errores de la sala 4,16 a la 6,11 (la 5,16 fallaba antes). Montón 37,7 de 128 MiB, vitaGL RAM 50,2, VRAM 95,6 MiB.
 
 ## Qué falta
 | Lo puede hacer la IA | Solo el usuario | Abierto |
