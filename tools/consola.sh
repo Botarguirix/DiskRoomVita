@@ -10,6 +10,7 @@ printf '%s\n' "$@" --marca $t > $q
 va fs upload --yes "$W/$q" $D/pruebas/op_$t.txt > work/consola/subida_op.txt 2>&1
 va fs move --yes $D/pruebas/op_$t.txt $D/prueba.txt >/dev/null 2>&1
 va fs download $D/prueba.txt "$W/$q.leido" >/dev/null 2>&1; cmp -s $q $q.leido || { echo "$n: prueba.txt no quedo en la consola"; exit 1; }
+va fs move --yes $D/registro.txt $D/pruebas/registro_$t.txt >/dev/null 2>&1   # para no bajar nunca el de la vez anterior
 s0=$SECONDS; va app launch $TITLE_ID | grep -o '"status": *"[a-z_]*"' | head -1; sleep ${MIN:-30}
 while va system snapshot | grep -q "\"title_id\":\"$TITLE_ID\""; do
   [ $((SECONDS-s0)) -ge $max ] && { echo "$n: sigue abierto tras $max s, lo cierro"; va app close $TITLE_ID >/dev/null; sleep 4; break; }; sleep 5; done

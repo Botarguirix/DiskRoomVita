@@ -210,6 +210,40 @@ Lanza unos dos sonidos por imagen y se juntan 40 voces (el tope). Mezclarlas tar
 - **Siguen sin llegar a 60 fijos:** la media está justo en el límite de 16,7 ms.
 - Arreglada la comparación (`RM_COMPARA`): si una función comparada llamaba a otra con atajo, dejaba de anotar lo pintado después. Las comparaciones de pintado anteriores pudieron quedarse cortas en esos casos; las de ahora, no.
 
+### Marcador a 30, espera a la gráfica y pintado fuera de pantalla (24-12-2026, consola .73, VPK `be7a699b`)
+**Marcador a 30** (menú MODS «Marcador», activado de serie; `marcador=1` en `mods.ini` lo deja a 60): jugando, `PauseCont` repinta su superficie una imagen de cada dos. No se salta en pausa, muerte, portada, con el marcador entrando ni con un botón recién pulsado. Recorte visible: reloj, récords y flechas de aparición se refrescan a 30.
+- 🖥️ PC: capturas iguales a las de 60 salvo 5 puntos en una de 20.
+- ✅ Consola, estrellas (`4de18672`) contra marcador (`be7a699b`), orden A-B-B-A. Memoria: montón 31,5 + vitaGL 50,2 MiB, VRAM 95,6 MiB.
+
+| Sala | Lógica + dibujo: antes → ahora | Imágenes lentas: antes → ahora |
+|---|---|---|
+| 11,7 | 14,0-15,4 → 13,4 ms | 20-35 % → 18 % |
+| 11,8 | 15,1-15,5 → 13,5 ms | 28-35 % → 17-18 % |
+| 29,8 | 14,5-14,9 → 12,7-13,0 ms | 18-23 % → 5 % |
+| 31,8 | 14,7-15,7 → 13,4 ms | 30-41 % → 16-17 % |
+
+- ⬜ Sin mirar en mano: si el reloj o las flechas a 30 se notan.
+
+**Espera a la gráfica** (compilación de medida con `glFinish` tras presentar): en las salas, la gráfica acaba 8-11 ms después de que el procesador entregue la imagen (peor 12-13 ms, un pico de 25). Es menos que los ~13,4 ms del procesador: **el límite sigue siendo el procesador** `[CPU-bound]`. `vglSetupRenderTargetScenesNum(1,4)` (lo de Momodora) ya estaba puesto.
+
+**Fuera de pantalla** (🖥️ contado en 11,7 y 31,8): 70-236 triángulos de ~970 caen enteros fuera; la gráfica recorta sola el resto. No hay nada que ganar ahí.
+
+La .76 dejó de aceptar la conexión (certificado) a mitad de una tanda; no se tocó el emparejamiento. `tools/consola.sh` aparta ahora el registro anterior antes de lanzar, para no bajar uno viejo.
+
+### Estrellas del fondo por una vía directa (24-12-2026, consola .76, VPK `4de18672`)
+Medido antes en 11,7, por imagen: pintar las estrellas 0,93 ms, calcularlas 0,85 ms, planeta (con el envío a la gráfica) 0,8 ms. `estrellaDib` (`runner/dib.cpp`) guarda lo que no cambia de una estrella a otra, y sus datos se buscan sin recorrer la tabla cada vez.
+- 🖥️ PC: 1,34 millones de estrellas con los mismos vértices que antes; 108 salas sin diferencias en el resto de atajos.
+- ✅ Consola, `acd7ef5a` contra `4de18672`, orden A-B-B-A: **gana mucho menos de lo esperado (0-0,3 ms, se esperaba ~1)**.
+
+| Sala | Lógica + dibujo: antes → ahora | Imágenes lentas: antes → ahora |
+|---|---|---|
+| 11,7 | 16,3-16,6 → 16,4-16,5 ms | 35-39 % → 35-37 % |
+| 11,8 | 16,4-16,8 → 16,3-16,4 ms | 34-36 % → 32-33 % |
+| 29,8 | 16,9-17,0 → 16,6 ms | 41-46 % → 30-32 % |
+| 31,8 | 17,2-17,3 → 16,9-17,0 ms | 40-49 % → 34-41 % |
+
+- ⬜ Siguiente: antes de más atajos, separar en esas salas el tiempo de CPU del de espera a la gráfica.
+
 ## Objetivo de rendimiento
 **60 fps** (pedido del usuario, 23-12-2026), con la lógica siempre a 60 pasos por segundo. Si hay que recortar: efectos y partículas; nunca controles, daño, choques ni ritmo. Sin medir todavía.
 

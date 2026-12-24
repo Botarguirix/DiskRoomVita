@@ -7,7 +7,8 @@
 #include <sys/stat.h>
 #define F(n) fns()[n]=[](Ctx& c,Val* a,int k)->Val
 #define NU (void)c;(void)a;(void)k;
-static plat::Mando mando; static uint32_t ratAntes=0,ratPul=0,ratSue=0; void ponMando(const plat::Mando& m){ mando=m; ratPul=m.mb&~ratAntes; ratSue=~m.mb&ratAntes; ratAntes=m.mb; } void ratonCrudo(double& x,double& y){ x=mando.mx; y=mando.my; }
+static plat::Mando mando; static uint32_t ratAntes=0,ratPul=0,ratSue=0; bool hayPulsacion(); bool hayPulsacion(){ return mando.pulsado||ratPul; }
+void ponMando(const plat::Mando& m){ mando=m; ratPul=m.mb&~ratAntes; ratSue=~m.mb&ratAntes; ratAntes=m.mb; } void ratonCrudo(double& x,double& y){ x=mando.mx; y=mando.my; }
 static bool ratB(uint32_t b,double n){ int i=(int)n; return i==1?b&1:i==2?b&2:i==-1?b!=0:i==0?b==0:false; }
 struct Txt{ std::string s; size_t p=0; }; static std::vector<Txt> tx;
 static Txt& T(const Val& v){ size_t i=(size_t)v.num(); if(i>=tx.size()) lanzar("archivo de texto no abierto"); return tx[i]; }
