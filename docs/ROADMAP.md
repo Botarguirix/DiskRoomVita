@@ -106,6 +106,21 @@ Perfil por funciones en la consola (sala 11,7): pintar las 400 estrellas del fon
 Las cifras de 29,8 y 31,8 de «antes» son del recorrido de 108 salas (3 s por sala; ahora 10 s): comparación aproximada.
 - **Todavía no llegan a 60 fijos.** Siguiente por peso: `scrGetTotalTypeKill`, `scrCheckRoomOpen` y las 25 baldosas (`FloorTile`), ~1,2 ms entre las tres.
 
+### Tercer recorrido de las 108 salas (24-12-2026, consola PCH, VPK `32d7d537`)
+Unos 10 s por sala (el segundo fue de 3 s: comparación aproximada). Tiempo = lógica + dibujo.
+
+| | Segundo recorrido (23-12) | Ahora |
+|---|---|---|
+| Mediana | 13,0 ms | 12,2 ms |
+| 9 de cada 10 salas por debajo de | 17,9 ms | 14,6 ms |
+| Salas por encima de 16,6 ms · 20 ms | 24 · 2 | 2 · 0 |
+| Imágenes lentas, en total | 20,3 % | 12,3 % |
+| Salas con menos del 10 % de imágenes lentas | 36 | 59 |
+| Salas con la mitad o más de imágenes lentas | 15 | 0 |
+
+- **Aún no son 60 fps fijos.** Peores (35-39 % lentas): 33,9 · 33,11 · 10,15 · 32,10 · 10,14 · 10,13 · 11,8 · 11,13 · 33,10 · 11,7.
+- Fallo visto en 6 salas: «division por cero» en `disc_Step_2` (el juego calcula `4 / 142.slow` con el tiempo parado al morir). Real entre cero ahora da infinito, como GameMaker. 🖥️ PC sin errores en las salas 4,16 a 7,8. ⬜ Sin comprobar en la consola.
+
 ## Qué falta
 | Lo puede hacer la IA | Solo el usuario | Abierto |
 |---|---|---|
@@ -209,6 +224,10 @@ Lanza unos dos sonidos por imagen y se juntan 40 voces (el tope). Mezclarlas tar
 
 - **Siguen sin llegar a 60 fijos:** la media está justo en el límite de 16,7 ms.
 - Arreglada la comparación (`RM_COMPARA`): si una función comparada llamaba a otra con atajo, dejaba de anotar lo pintado después. Las comparaciones de pintado anteriores pudieron quedarse cortas en esos casos; las de ahora, no.
+
+### Release v0.1.0 (24-12-2026, versión de prueba)
+- Publicado en GitHub: `DiscRoomVita.zip` y `DiscRoom.vpk` (`b343542c`). Comprobado sobre lo descargado: nada del juego.
+- ✅ Consola con el VPK publicado: título ~12 ms, primeras salas (2,16 y 3,16) 9-11 ms por imagen (6 lentas de 1190). Parones sueltos de ~0,31 s de lógica `[CPU-bound]`, sin investigar.
 
 ### Versión pública y preparador (24-12-2026)
 - `-DPUBLICO=ON` (`bash tools/vita.sh publico`): sin `runner/atajos.cpp` ni `runner/atajos_dib.inc` (funciones del juego rehechas) y con arte propio (`vita/sce_sys_publico`). Lo propio (récords de consola y pausa del golpe) pasa a `runner/consola.cpp`.
