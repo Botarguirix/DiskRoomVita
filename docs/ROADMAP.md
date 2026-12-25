@@ -149,10 +149,25 @@ Dos pasadas de cada una, salas 10,13 a 10,15:
 - Memoria: montón 32,9 de 128 MiB, vitaGL RAM 50,2, VRAM 95,6 MiB.
 - El mando con la mano no se ha probado: en las pruebas los botones los pulsa el propio programa.
 
+### Repaso en PC (25-12-2026)
+- 🖥️ 108 salas sin avisos, con los atajos y con la versión pública (sin atajos).
+- 🖥️ Sala «THE PATH» (14,9): no es un fallo. Es una sala a oscuras cuya luz crece desde negro en cada intento; en la consola se vio justo al empezar. Con «Continuar» en PC se ve bien.
+- 🖥️ Desafíos: no son modos aparte, son condiciones al terminar el juego. El menú muestra los 8 y sus comprobaciones se ejecutan sin avisos.
+- 🖥️ Preparador: copia 74 archivos idénticos a los de Steam (71 de sonido). Sin probar en otro PC.
+- `bash tools/paquete_publico.sh` arma `dist/DiscRoomVita.zip` sin nada del juego (VPK `e48c0ff8`). **Sin publicar.**
+- Parón al morir: en la consola son 210 ms constantes (unas 443 000 instrucciones). Las medidas por función en PC cambian demasiado de una vez a otra con el PC ocupado: hay que perfilar ese instante en la consola.
+
+### Parón al morir: la mitad de instrucciones (25-12-2026, VPK `355da209`, **sin probar en consola**)
+En consola el parón eran 210 ms. En PC, la imagen en la que mueres pasa de 438 000 a 195 000 instrucciones.
+- `scrCheckRoomDiscMissing`, `scrGetTotalAreaOrbs` y `scrGetTotalAreaTime` en código propio (`runner/atajos.cpp`, solo en este equipo). `scrExtraDisc` se llama una vez por combinación y se recuerda.
+- El guardado (`json_encode`) escribe los números enteros sin `snprintf` (`runner/fn.cpp`; vale también para la versión pública).
+- 🖥️ PC, 108 salas con `RM_COMPARA=1`: más de 31 000 llamadas, 0 diferencias.
+- ⬜ Falta medir en la consola cuánto baja el parón. A las 02:00 la .73 y la .76 rechazaban la conexión de este PC (`unknown ca`).
+
 ## Qué falta
 | Lo puede hacer la IA | Solo el usuario | Abierto |
 |---|---|---|
-| Subir a 60 fps las salas que sigan lentas (marcador `PauseCont`, 2-8 ms; `scrDrawRoomTop`); bajar más el parón al morir; repetir el recorrido de 108 salas; mirar la sala negra «THE PATH» | Emparejar otra vez la PCH-1101 (OK en la consola), si se quiere usar | — |
+| Subir a 60 fps las salas que sigan lentas (marcador `PauseCont`, 2-8 ms; `scrDrawRoomTop`); bajar más el parón al morir; repetir el recorrido de 108 salas en la consola | Emparejar otra vez la PCH-1101 (OK en la consola), si se quiere usar | — |
 | Jugar enteros desafíos y finales, como un jugador (solo probados por partes: ver «Comprobado») | Probar el sonido y jugar en la consola | ¿60 fps en todo? No: faltan las salas lentas |
 | — | Aceptar en la consola el permiso de `ux0:data/diskroom` si lo pide | ¿Se nota el guardado? Escribe 2 archivos de 1 MiB, ya en un hilo aparte |
 | — | Icono y arte propios (opcional) | Las 4 letras del sistema: sin ver (Vita3K no trae esos archivos; ahí se queda la original) |
