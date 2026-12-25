@@ -1,6 +1,7 @@
 // Lo que la consola pone en el sitio de Windows y Steam: la pausa de impacto y los records guardados. Es codigo del port.
 // Los atajos de velocidad (atajos.cpp) rehacen funciones del juego y son opcionales: sin ellos se ejecuta el codigo original.
 #include "vm.h"
+#include "extra.h"
 #include "../comun/plat.h"
 #include <cstdlib>
 #include <ctime>
@@ -51,7 +52,10 @@ static bool llena(const Val& yo,Val* a,int n,int dir,Val& r){ if(n<2||!A(0).esNu
     for(Obj* o:l){ pon(o,i_devscore,dev); pon(o,i_steam_name,hacerArr(nom)); pon(o,i_steam_score,hacerArr(pun)); pon(o,i_steam_rank,hacerArr(ran)); pon(o,i_steam_ability,hacerArr(hab)); pon(o,i_steam_rank_self,Val(propio)); pon(o,i_scoremax,Val(filas)); pon(o,i_page,Val(1)); pon(o,i_pages,Val(std::max(1,(filas+2)/4))); pon(o,i_refresh,Val(0)); pon(o,i_score_get,Val(0)); pon(o,i_score_self,Val(0)); }
     r=Val(); return true; }
 
-static const struct{ const char* n; Atajo f; } TC[]={{"gml_Script_scr_hitlag",pausa},{"gml_Script_scrUploadScore",sube},{"gml_Script_scrIsPlatformOnline",enLinea},{"gml_Script_scrScoreRefreshFriends",llena}};
+// El juego solo da un logro si Steam esta activo, y aqui no lo esta (ni conviene decir que si: cambia records y menus). Se atiende la peticion en el port.
+static bool logro_(const Val&,Val* a,int n,int dir,Val& r){ if(n<1) return false; const int k=A(0).esNum()?(int)A(0).num():A(0).t==T_STR?atoi(A(0).s().c_str()):-1; if(k>=0&&k<35) extra::gana("a"+std::to_string(k)); r=Val(); return true; }
+
+static const struct{ const char* n; Atajo f; } TC[]={{"gml_Script_scrAchUnlock",logro_},{"gml_Script_scr_hitlag",pausa},{"gml_Script_scrUploadScore",sube},{"gml_Script_scrIsPlatformOnline",enLinea},{"gml_Script_scrScoreRefreshFriends",llena}};
 bool esConsola(Atajo f){ for(auto& t:TC) if(t.f==f) return true; return false; }
 #ifndef SIN_RAPIDOS
 void ponRapidos(); bool atajoRapido(int cod,const Val& yo,Val* a,int n,int dir,Val& r);

@@ -165,6 +165,13 @@ En consola el parón eran 210 ms. En PC, la imagen en la que mueres pasa de 438 
 - ✅ Consola PCH-1101, misma partida de salida, salas 10,13 y 10,14: de la anotación del récord al final de la muerte, **210 ms antes (`48bc73d1`) y 140 ms ahora**; la imagen `[paron]` baja de 208-211 a 141-143 ms (444 000 → 199 000 instrucciones). Montón 36,4 de 128 MiB, vitaGL RAM 50,2, VRAM 95,6 MiB.
 - ✅ Versión pública v0.2.0 (`aa84d7b9`) en la misma consola: arranca, 0 avisos en esas salas; dibujo 16-21 ms (la propia, 8-9) y **al morir se para unos 450 ms**. `[paron]` no lo anota porque esa imagen se salta el dibujo.
 
+## Repaso frente a VitaComun (25-12-2026)
+- ✅/🖥️ Ya está: MODS con 15 letras, logros, récords locales, archivos copiados sin convertir, VPK público sin nada del juego.
+- ⬜ Menú de TRUCOS (ir a una sala, invencible, desbloquear): las herramientas solo se usan con `prueba.txt`.
+- ⬜ Reparto entre los 4 núcleos: la lógica va en uno (sonido, carga y guardado aparte) y no se informa la carga por núcleo.
+- ⬜ El preparador público no baja los iconos de los logros.
+- ⬜ 60 fps no fijos en salas pesadas; jugar entero, oír el sonido y probar los controles a mano.
+
 ## Qué falta
 | Lo puede hacer la IA | Solo el usuario | Abierto |
 |---|---|---|
@@ -184,7 +191,7 @@ En consola el parón eran 210 ms. En PC, la imagen en la que mueres pasa de 438 
 | Menú MODS con el juego detrás | 🖥️ | 🖥️ | ⬜ |
 | 227 objetos del juego creados uno a uno: no falta ninguna función del motor | 🖥️ | ⬜ | ⬜ |
 | 15 letras libres en MODS, para todo el juego | 🖥️ | 🖥️ (una: Jersey 10) | ⬜ |
-| 35 logros con su nombre oficial (en inglés: Steam no los trae en español) | 🖥️ | 🖥️ | ⬜ |
+| 35 logros: se desbloquean, con aviso, lista, nombres e iconos oficiales (en inglés: Steam no los trae en español). Antes del 25-12 **no se desbloqueaba ninguno**. En consola (VPK `c08199ac`): logro forzado y lista con iconos; falta ganar uno jugando | 🖥️ | ⬜ | ✅ (forzado) |
 
 En juego normal hay 55-104 dibujos por imagen y ninguno fuera de pantalla.
 No es un fallo: en la sala inicial, con la primera puerta recién abierta, X no reinicia; el juego obliga a pasar a la sala siguiente.

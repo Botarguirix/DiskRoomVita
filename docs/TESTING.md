@@ -30,5 +30,6 @@ Herramientas de prueba (no se tiran: acaban en el menú de trucos). Ver `../_Vit
 ## Archivos que se copian a `ux0:data/diskroom/` (tal cual, sin convertir)
 - Todo lo de la carpeta `Disc Room` de Steam menos el `.exe`.
 - Opcional, para los nombres de los logros: `Steam/appcache/stats/UserGameStatsSchema_1229580.bin`.
+- Opcional, iconos de los logros: `logros/a0.jpg`…`a34.jpg` y `aN_gris.jpg`, tal como los reparte Steam (`cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/1229580/<nombre que trae el archivo de logros>`). No van al repositorio ni al VPK.
 - Opcional, letras propias: `fuentes/*.ttf` (hasta 2 MB cada una). Las 15 libres ya van en el VPK con sus licencias.
 - Ajustes del menú MODS: `partidas/mods.ini` (`font=N`: 0 original, 1-4 del sistema, 5+ por orden de nombre).
