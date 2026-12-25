@@ -121,10 +121,38 @@ Unos 10 s por sala (el segundo fue de 3 s: comparación aproximada). Tiempo = l�
 - **Aún no son 60 fps fijos.** Peores (35-39 % lentas): 33,9 · 33,11 · 10,15 · 32,10 · 10,14 · 10,13 · 11,8 · 11,13 · 33,10 · 11,7.
 - Fallo visto en 6 salas: «division por cero» en `disc_Step_2` (el juego calcula `4 / 142.slow` con el tiempo parado al morir). Real entre cero ahora da infinito, como GameMaker. 🖥️ PC sin errores en las salas 4,16 a 7,8. ✅ Consola (VPK `f0ea7160`): 0 errores de la sala 4,16 a la 6,11 (la 5,16 fallaba antes). Montón 37,7 de 128 MiB, vitaGL RAM 50,2, VRAM 95,6 MiB.
 
+### Salas vecinas en código propio: casi sin mejora (24-12-2026, consola, VPK `92b8e1a4`)
+`scrDrawRoom` rehecho en código propio (`runner/atajos.cpp`, solo en este equipo). 🖥️ PC: unas 86 000 llamadas comparadas, 0 diferencias.
+
+| Sala | Dibujo antes → ahora | Imágenes lentas antes → ahora |
+|---|---|---|
+| 10,13 | 7,5 → 7,8 ms | 13 % → 18 % |
+| 10,14 | 8,2 → 8,0 ms | 21 % → 18 % |
+| 10,15 | 8,3 → 7,7 ms | 19 % → 10 % |
+
+- ✅ Consola: sin errores, pero la diferencia (~0,2 ms de media) está dentro de lo que varía una prueba a otra. No se cuenta como mejora.
+- Lo caro de esa función no era el código del juego sino lo que pinta (envío a la gráfica).
+- `scrKeyContStep` (lectura de controles) se rehízo después: ver abajo.
+
+### Lectura de controles en código propio: la lógica baja 0,5 ms (24-12-2026, consola .76, VPK `48bc73d1`)
+`scrKeyContStep` rehecho en código propio (`runner/atajos.cpp`, solo en este equipo). 🖥️ PC: 6.400 llamadas comparadas, 0 diferencias (botones y pausa; las horas guardadas se comparan con 5 ms de margen).
+
+Dos pasadas de cada una, salas 10,13 a 10,15:
+
+| | Antes (`92b8e1a4`) | Ahora |
+|---|---|---|
+| Lógica por imagen | 3,54-3,60 ms | 3,04-3,14 ms |
+| Dibujo por imagen | 8,15-8,73 ms | 8,29-8,73 ms |
+| Imágenes lentas | 16-29 % | 13-20 % |
+
+- ✅ Consola: la lógica baja unos 0,46 ms en las dos pasadas, sin errores. Las imágenes lentas bajan algo, pero varían demasiado para dar una cifra.
+- Memoria: montón 32,9 de 128 MiB, vitaGL RAM 50,2, VRAM 95,6 MiB.
+- El mando con la mano no se ha probado: en las pruebas los botones los pulsa el propio programa.
+
 ## Qué falta
 | Lo puede hacer la IA | Solo el usuario | Abierto |
 |---|---|---|
-| Subir a 60 fps las salas que sigan lentas (marcador `PauseCont`, 2-8 ms; `scrDrawRoomTop` y `scrKeyContStep`); bajar más el parón al morir; repetir el recorrido de 108 salas; mirar la sala negra «THE PATH» | Emparejar otra vez la PCH-1101 (OK en la consola), si se quiere usar | — |
+| Subir a 60 fps las salas que sigan lentas (marcador `PauseCont`, 2-8 ms; `scrDrawRoomTop`); bajar más el parón al morir; repetir el recorrido de 108 salas; mirar la sala negra «THE PATH» | Emparejar otra vez la PCH-1101 (OK en la consola), si se quiere usar | — |
 | Jugar enteros desafíos y finales, como un jugador (solo probados por partes: ver «Comprobado») | Probar el sonido y jugar en la consola | ¿60 fps en todo? No: faltan las salas lentas |
 | — | Aceptar en la consola el permiso de `ux0:data/diskroom` si lo pide | ¿Se nota el guardado? Escribe 2 archivos de 1 MiB, ya en un hilo aparte |
 | — | Icono y arte propios (opcional) | Las 4 letras del sistema: sin ver (Vita3K no trae esos archivos; ahí se queda la original) |
