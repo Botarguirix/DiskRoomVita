@@ -157,12 +157,13 @@ Dos pasadas de cada una, salas 10,13 a 10,15:
 - `bash tools/paquete_publico.sh` arma `dist/DiscRoomVita.zip` sin nada del juego (VPK `e48c0ff8`). **Sin publicar.**
 - Parón al morir: en la consola son 210 ms constantes (unas 443 000 instrucciones). Las medidas por función en PC cambian demasiado de una vez a otra con el PC ocupado: hay que perfilar ese instante en la consola.
 
-### Parón al morir: la mitad de instrucciones (25-12-2026, VPK `355da209`, **sin probar en consola**)
+### Parón al morir: la mitad de instrucciones (25-12-2026, VPK `355da209`, medido en la consola)
 En consola el parón eran 210 ms. En PC, la imagen en la que mueres pasa de 438 000 a 195 000 instrucciones.
 - `scrCheckRoomDiscMissing`, `scrGetTotalAreaOrbs` y `scrGetTotalAreaTime` en código propio (`runner/atajos.cpp`, solo en este equipo). `scrExtraDisc` se llama una vez por combinación y se recuerda.
 - El guardado (`json_encode`) escribe los números enteros sin `snprintf` (`runner/fn.cpp`; vale también para la versión pública).
 - 🖥️ PC, 108 salas con `RM_COMPARA=1`: más de 31 000 llamadas, 0 diferencias.
-- ⬜ Falta medir en la consola cuánto baja el parón. A las 02:00 la .73 y la .76 rechazaban la conexión de este PC (`unknown ca`).
+- ✅ Consola PCH-1101, misma partida de salida, salas 10,13 y 10,14: de la anotación del récord al final de la muerte, **210 ms antes (`48bc73d1`) y 140 ms ahora**; la imagen `[paron]` baja de 208-211 a 141-143 ms (444 000 → 199 000 instrucciones). Montón 36,4 de 128 MiB, vitaGL RAM 50,2, VRAM 95,6 MiB.
+- ✅ Versión pública v0.2.0 (`aa84d7b9`) en la misma consola: arranca, 0 avisos en esas salas; dibujo 16-21 ms (la propia, 8-9) y **al morir se para unos 450 ms**. `[paron]` no lo anota porque esa imagen se salta el dibujo.
 
 ## Qué falta
 | Lo puede hacer la IA | Solo el usuario | Abierto |
