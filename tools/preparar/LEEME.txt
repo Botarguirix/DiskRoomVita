@@ -4,6 +4,7 @@ NECESITAS: Disc Room comprado en Steam e instalado en tu PC, y una PS Vita con H
 libshacccg.suprx (lo habitual en juegos hechos con vitaGL). CapUnlocker es opcional.
 
 1. Doble clic en PREPARAR.bat. Busca tu juego y crea la carpeta para_la_vita\diskroom.
+   Tambien baja de Steam los iconos de los logros (hace falta internet; sin ellos el juego funciona igual).
 2. Copia la carpeta diskroom a ux0:data/ de la Vita (queda ux0:data/diskroom/data.win).
 3. Instala DiscRoom.vpk con VitaShell.
 La primera vez tarda un par de minutos en preparar las imagenes; las siguientes, unos 20 segundos.
@@ -13,4 +14,4 @@ Los archivos preparados son tuyos: no los compartas.
 
 --- English ---
 You need your own Steam copy. Run PREPARAR.bat, copy the "diskroom" folder to ux0:data/ and install
-DiscRoom.vpk. First boot takes a couple of minutes. Some rooms run below 60 fps. Do not share your game files.
+DiscRoom.vpk. The tool also downloads the achievement icons from Steam (optional). First boot takes a couple of minutes. Some rooms run below 60 fps. Do not share your game files.

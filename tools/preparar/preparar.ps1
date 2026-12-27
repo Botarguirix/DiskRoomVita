@@ -1,6 +1,6 @@
 # Prepara los archivos del juego para la PS Vita a partir de TU copia de Steam.
 # Solo COPIA los originales, sin convertir nada: la conversion la hace la propia Vita la primera vez.
-# No descarga ni envia nada. Uso: PREPARAR.bat   o   preparar.ps1 -Juego "D:\...\Disc Room"
+# Lo unico que baja son los iconos de los logros, de los servidores publicos de Steam (opcional). No envia nada tuyo. Uso: PREPARAR.bat   o   preparar.ps1 -Juego "D:\...\Disc Room"
 param([string]$Juego = "", [string]$Salida = "", [switch]$Forzar)
 $ErrorActionPreference = "Stop"
 $APPID = "1229580"
@@ -48,6 +48,43 @@ $logros = $false
 foreach ($s in $steam) {
     $e = Join-Path $s "appcache\stats\UserGameStatsSchema_$APPID.bin"
     if (Test-Path -LiteralPath $e) { Copy-Item -LiteralPath $e -Destination $dest -Force; $logros = $true; break }
+}
+
+# Iconos de los logros: el archivo de Steam solo trae sus nombres. Es un arbol de claves (0 rama, 1 texto, 2 numero, 8 fin)
+function Leer-Texto { $f = [Array]::IndexOf($script:b, [byte]0, $script:p); if ($f -lt 0) { throw "archivo incompleto" }; $t = [Text.Encoding]::UTF8.GetString($script:b, $script:p, $f - $script:p); $script:p = $f + 1; $t }
+function Leer-Rama {
+    $o = @{}
+    while ($script:p -lt $script:b.Length) {
+        $t = $script:b[$script:p]; $script:p++
+        if ($t -eq 8) { break }
+        $k = Leer-Texto
+        if ($t -eq 0) { $o[$k] = Leer-Rama } elseif ($t -eq 1) { $o[$k] = Leer-Texto } else { $script:p += 4 }
+    }
+    $o
+}
+function Buscar-Logros($o) {
+    if ($o["name"] -is [string] -and $o["display"] -is [hashtable]) { $o }
+    foreach ($v in $o.Values) { if ($v -is [hashtable]) { Buscar-Logros $v } }
+}
+if ($logros) {
+    try {
+        $script:b = [IO.File]::ReadAllBytes((Join-Path $dest "UserGameStatsSchema_$APPID.bin")); $script:p = 0
+        $todos = @(Buscar-Logros (Leer-Rama))
+        $carpeta = Join-Path $dest "logros"; New-Item -ItemType Directory -Force $carpeta | Out-Null
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        $ProgressPreference = "SilentlyContinue"
+        Write-Host "Bajando los iconos de los logros de Steam..."
+        $bien = 0; $total = 0
+        foreach ($a in $todos) {
+            foreach ($par in @(@("icon", ""), @("icon_gray", "_gris"))) {
+                $h = $a["display"][$par[0]]
+                if ($a["name"] -notmatch '^a\d+$' -or $h -notmatch '^[0-9a-f]{40}\.jpg$') { continue }
+                $total++; $d = Join-Path $carpeta ($a["name"] + $par[1] + ".jpg")
+                try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 20 -Uri "https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/$APPID/$h" -OutFile $d; $bien++ } catch { }
+            }
+        }
+        Write-Host "Iconos de logros: $bien de $total"
+    } catch { Write-Host "No pude preparar los iconos de los logros (opcional): $($_.Exception.Message)" }
 }
 $musica = @(Get-ChildItem -LiteralPath $dest -Filter *.ogg).Count
 Write-Host "`nListo: $($lista.Count) archivos ($musica de sonido) en:`n  $dest" -ForegroundColor Green

@@ -167,15 +167,15 @@ En consola el parón eran 210 ms. En PC, la imagen en la que mueres pasa de 438 
 
 ## Discos que solo iban de lado a lado (27-12-2026, VPK `c54d3c8b`)
 - Fallo del motor: la dirección se calculaba a partir de la velocidad, así que la de un disco quieto se perdía y **todos salían en horizontal**. Ahora se guarda (`rumbo` en `runner/vm.h`), como hace GameMaker.
-- 🖥️ PC: los discos salen en diagonal con ángulos distintos y velocidad 5; 108 salas sin avisos. ⬜ Sin ver en la consola.
-- El mismo fallo **impedía pasar de nivel tras el primer jefe**: la explosión frena hasta velocidad 0 y, al restar por debajo de cero, el motor le daba la vuelta; no paraba nunca. 🖥️ Reproducido con el motor de antes; arreglado: los jefes 1, 3 y 4 (forzados) terminan de morir. ⬜ Jefes 2 y 5, y jefe 1 ganado jugando. Las pruebas anteriores de «los jefes mueren» solo miraban que no se colgara.
+- 🖥️ PC: los discos salen en diagonal con ángulos distintos y velocidad 5; 108 salas sin avisos. ✅ Consola (PCH-1001, VPK `c54d3c8b`): un disco sale a 215° y avanza en diagonal; 0 avisos.
+- El mismo fallo **impedía pasar de nivel tras el primer jefe**: la explosión frena hasta velocidad 0 y, al restar por debajo de cero, el motor le daba la vuelta; no paraba nunca. 🖥️ Reproducido con el motor de antes; arreglado: los jefes 1, 3 y 4 (forzados) terminan de morir. ✅ Consola: el jefe 1 (forzado) termina de morir. ⬜ Jefes 2 y 5, y jefe 1 ganado jugando. Las pruebas anteriores de «los jefes mueren» solo miraban que no se colgara.
 - Afectaba a todas las versiones publicadas (v0.1.0 y v0.2.0). Los récords hechos antes se jugaron con los discos mal. Las medidas de rendimiento anteriores también.
 
 ## Repaso frente a VitaComun (25-12-2026)
 - ✅/🖥️ Ya está: MODS con 15 letras, logros, récords locales, archivos copiados sin convertir, VPK público sin nada del juego.
 - ⬜ Menú de TRUCOS (ir a una sala, invencible, desbloquear): las herramientas solo se usan con `prueba.txt`.
 - ⬜ Reparto entre los 4 núcleos: la lógica va en uno (sonido, carga y guardado aparte) y no se informa la carga por núcleo.
-- ⬜ El preparador público no baja los iconos de los logros.
+- 🖥️ El preparador público baja los 70 iconos de los logros de Steam al PC del jugador (probado el 27-12 en PowerShell 5.1: idénticos).
 - ⬜ 60 fps no fijos en salas pesadas; jugar entero, oír el sonido y probar los controles a mano.
 
 ## Qué falta
