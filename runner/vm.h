@@ -23,7 +23,13 @@ struct Tabla{ typedef std::pair<int,Val> P; std::vector<P> e; std::vector<uint16
     P* begin(){ return e.data(); } P* end(){ return e.data()+e.size(); } P* find(int n){ int i=pos(n); return i<0?end():&e[i]; } size_t count(int n) const{ return pos(n)>=0; } size_t size() const{ return e.size(); } bool empty() const{ return e.empty(); } void clear(){ e.clear(); h.clear(); }
     size_t erase(int n){ int i=pos(n); if(i<0) return 0; Val v=std::move(e[i].second); e.erase(e.begin()+i); indexa(); return 1; } };
 struct Obj:Base{ Tabla v; Val proto; int cod=-1,bif=-1; bool metodo=false,esInst=false; Val yo; int clase=-1; Obj(); ~Obj(); };
-struct Inst:Obj{ int id=0,o=-1; double x=0,y=0,xp=0,yp=0,xs=0,ys=0,hs=0,vs=0,img=0,vimg=1,ex=1,ey=1,ang=0,alfa=1,prof=0,grav=0,dirg=270,fric=0; uint32_t col=0xffffff; int spr=-1,mask=-1,capa=-1; bool vis=true,sol=false,pers=false,viva=true,activa=true; int alarma[12]; int cam=-1,cfin=0; double cpos=0,cvel=0,cox=0,coy=0; Inst(){ esInst=true; } };
+struct Inst:Obj{ int id=0,o=-1; double x=0,y=0,xp=0,yp=0,xs=0,ys=0,hs=0,vs=0,img=0,vimg=1,ex=1,ey=1,ang=0,alfa=1,prof=0,grav=0,dirg=270,fric=0,rumbo=0; uint32_t col=0xffffff; int spr=-1,mask=-1,capa=-1; bool vis=true,sol=false,pers=false,viva=true,activa=true; int alarma[12]; int cam=-1,cfin=0; double cpos=0,cvel=0,cox=0,coy=0; Inst(){ esInst=true; } };
+// Como GameMaker, la direccion se guarda aunque la velocidad sea 0 (un disco nace quieto, con direccion al azar, y arranca despues).
+// rumbo es la ultima conocida; con velocidad negativa la direccion no se da la vuelta. Quien cambie hs/vs llama a apunta().
+inline double gradosVec(double h,double v){ double a=std::atan2(-v,h)*180/3.14159265358979323846; return a<0?a+360:a; }
+inline double rumboDe(const Inst* i){ if(!i->hs&&!i->vs) return i->rumbo; const double a=gradosVec(i->hs,i->vs); return std::cos((a-i->rumbo)*3.14159265358979323846/180)<-.999999?i->rumbo:a; }
+inline double rapidezDe(const Inst* i){ const double s=std::hypot(i->hs,i->vs); return s&&std::cos((gradosVec(i->hs,i->vs)-i->rumbo)*3.14159265358979323846/180)<-.999999?-s:s; }
+inline void apunta(Inst* i){ if(i->hs||i->vs) i->rumbo=gradosVec(i->hs,i->vs); }
 inline Inst* aInst(Obj* o){ return o&&o->esInst?static_cast<Inst*>(o):nullptr; }
 struct Excep{ Val v; };
 struct Ctx{ Val yo,otro; int cod; };

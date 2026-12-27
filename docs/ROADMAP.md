@@ -165,6 +165,11 @@ En consola el parón eran 210 ms. En PC, la imagen en la que mueres pasa de 438 
 - ✅ Consola PCH-1101, misma partida de salida, salas 10,13 y 10,14: de la anotación del récord al final de la muerte, **210 ms antes (`48bc73d1`) y 140 ms ahora**; la imagen `[paron]` baja de 208-211 a 141-143 ms (444 000 → 199 000 instrucciones). Montón 36,4 de 128 MiB, vitaGL RAM 50,2, VRAM 95,6 MiB.
 - ✅ Versión pública v0.2.0 (`aa84d7b9`) en la misma consola: arranca, 0 avisos en esas salas; dibujo 16-21 ms (la propia, 8-9) y **al morir se para unos 450 ms**. `[paron]` no lo anota porque esa imagen se salta el dibujo.
 
+## Discos que solo iban de lado a lado (27-12-2026, VPK `c54d3c8b`)
+- Fallo del motor: la dirección se calculaba a partir de la velocidad, así que la de un disco quieto se perdía y **todos salían en horizontal**. Ahora se guarda (`rumbo` en `runner/vm.h`), como hace GameMaker.
+- 🖥️ PC: los discos salen en diagonal con ángulos distintos y velocidad 5; 108 salas sin avisos. ⬜ Sin ver en la consola.
+- Afectaba a todas las versiones publicadas (v0.1.0 y v0.2.0). Los récords hechos antes se jugaron con los discos mal. Las medidas de rendimiento anteriores también.
+
 ## Repaso frente a VitaComun (25-12-2026)
 - ✅/🖥️ Ya está: MODS con 15 letras, logros, récords locales, archivos copiados sin convertir, VPK público sin nada del juego.
 - ⬜ Menú de TRUCOS (ir a una sala, invencible, desbloquear): las herramientas solo se usan con `prueba.txt`.
