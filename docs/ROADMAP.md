@@ -169,6 +169,7 @@ En consola el parón eran 210 ms. En PC, la imagen en la que mueres pasa de 438 
 - Fallo del motor: la dirección se calculaba a partir de la velocidad, así que la de un disco quieto se perdía y **todos salían en horizontal**. Ahora se guarda (`rumbo` en `runner/vm.h`), como hace GameMaker.
 - 🖥️ PC: los discos salen en diagonal con ángulos distintos y velocidad 5; 108 salas sin avisos. ✅ Consola (PCH-1001, VPK `c54d3c8b`): un disco sale a 215° y avanza en diagonal; 0 avisos.
 - El mismo fallo **impedía pasar de nivel tras el primer jefe**: la explosión frena hasta velocidad 0 y, al restar por debajo de cero, el motor le daba la vuelta; no paraba nunca. 🖥️ Reproducido con el motor de antes; arreglado: los jefes 1, 3 y 4 (forzados) terminan de morir. ✅ Consola: el jefe 1 (forzado) termina de morir. ⬜ Jefes 2 y 5, y jefe 1 ganado jugando. Las pruebas anteriores de «los jefes mueren» solo miraban que no se colgara.
+- ✅ VPK público de v0.2.1 (`44f7335d`) en una PCH-1101: disco en diagonal, jefe 1 forzado termina de morir, 0 avisos. Montón 35,7 de 128 MiB, vitaGL RAM 52,5, VRAM 95,8 MiB.
 - Afectaba a todas las versiones publicadas (v0.1.0 y v0.2.0). Los récords hechos antes se jugaron con los discos mal. Las medidas de rendimiento anteriores también.
 
 ## Repaso frente a VitaComun (25-12-2026)
