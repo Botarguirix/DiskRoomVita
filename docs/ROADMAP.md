@@ -172,6 +172,14 @@ En consola el parón eran 210 ms. En PC, la imagen en la que mueres pasa de 438 
 - ✅ VPK público de v0.2.1 (`44f7335d`) en una PCH-1101: disco en diagonal, jefe 1 forzado termina de morir, 0 avisos. Montón 35,7 de 128 MiB, vitaGL RAM 52,5, VRAM 95,8 MiB.
 - Afectaba a todas las versiones publicadas (v0.1.0 y v0.2.0). Los récords hechos antes se jugaron con los discos mal. Las medidas de rendimiento anteriores también.
 
+## Jefes: de la muerte a la llave (27-12-2026, PC)
+Cada jefe se hace aparecer en una sala normal con la partida empezada, se le quita la vida y se lleva el premio encima del jugador (`--crea`, `--mata`, `--toca`, `--vivo`).
+- 🖥️ Jefes 1, 3 y 4: quedan los restos, sale la llave y se recoge. Jefe 5: sale el premio final, al recogerlo van los créditos y «gracias por jugar». 0 avisos.
+- 🖥️ Jefe 2: no suelta llave; el juego abre puertas en su sala. Fuera de su sala no se puede comprobar la puerta.
+- ⬜ Ninguno ganado jugando ni en su sala de la historia (el recorrido de salas solo llega a las del jefe 3); tampoco en consola salvo el 1.
+- Las salas 8,7 a 8,9 son de «jefes seguidos»: al morir el 1 sale el 2. No es un fallo.
+- ⬜ Visto tras los créditos: en la sala de vuelta los discos no paran de acumularse mientras el jugador está muerto. Con el jefe 5 puesto a la fuerza; no se sabe si pasa en una partida real.
+
 ## Repaso frente a VitaComun (25-12-2026)
 - ✅/🖥️ Ya está: MODS con 15 letras, logros, récords locales, archivos copiados sin convertir, VPK público sin nada del juego.
 - ⬜ Menú de TRUCOS (ir a una sala, invencible, desbloquear): las herramientas solo se usan con `prueba.txt`.
