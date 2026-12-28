@@ -175,8 +175,9 @@ En consola el parón eran 210 ms. En PC, la imagen en la que mueres pasa de 438 
 ## Jefes: de la muerte a la llave (27-12-2026, PC)
 Cada jefe se hace aparecer en una sala normal con la partida empezada, se le quita la vida y se lleva el premio encima del jugador (`--crea`, `--mata`, `--toca`, `--vivo`).
 - 🖥️ Jefes 1, 3 y 4: quedan los restos, sale la llave y se recoge. Jefe 5: sale el premio final, al recogerlo van los créditos y «gracias por jugar». 0 avisos.
+- ✅ Consola .76 (PCH-1101), VPK público v0.2.2 (`cfb62e6d`), jefe 1 **en su sala de la historia** (vida quitada a la fuerza): muere, sale la llave, se recoge, logro `a0`, objetivo 1/1 y puertas abiertas; 0 avisos, 81 MiB de páginas. Ojo: `prueba.txt` corta las líneas a 1023 letras (un `--mando` largo desordena las opciones).
 - 🖥️ Jefe 2: no suelta llave; el juego abre puertas en su sala. Fuera de su sala no se puede comprobar la puerta.
-- ⬜ Ninguno ganado jugando ni en su sala de la historia (el recorrido de salas solo llega a las del jefe 3); tampoco en consola salvo el 1.
+- ⬜ Ninguno ganado jugando ni en su sala de la historia (el recorrido de salas solo llega a las del jefe 3); tampoco en consola salvo el 1 (arriba).
 - Las salas 8,7 a 8,9 son de «jefes seguidos»: al morir el 1 sale el 2. No es un fallo.
 - ⬜ Visto tras los créditos: en la sala de vuelta los discos no paran de acumularse mientras el jugador está muerto. Con el jefe 5 puesto a la fuerza; no se sabe si pasa en una partida real.
 
