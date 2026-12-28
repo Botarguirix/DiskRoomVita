@@ -188,6 +188,13 @@ Cada jefe se hace aparecer en una sala normal con la partida empezada, se le qui
 - 🖥️ El preparador público baja los 70 iconos de los logros de Steam al PC del jugador (probado el 27-12 en PowerShell 5.1: idénticos).
 - ⬜ 60 fps no fijos en salas pesadas; jugar entero, oír el sonido y probar los controles a mano.
 
+## Reglas de publicación nuevas (VitaComun 35 y 36, 28-12-2026)
+Cada release: VPK público, herramienta para sacar el VPK personal y README al día. Cada commit, push o release sigue pidiendo permiso.
+- ✅ VPK público v0.2.2 sin nada del juego, probado en la consola.
+- 🖥️ Herramienta del VPK personal (`tools/vpk_personal.py`, `VPK_PERSONAL.bat`), ejecutada entera en PC el 28-12: aquí, con atajos e imágenes de `work/arte` (unos 17 min); y desde el zip descomprimido, sin atajos ni imágenes. Los dos VPK salen sin archivos del juego. ⬜ Ninguno probado en una Vita; la herramienta no se ha probado en otro PC ni en Linux.
+- 🖥️ Herramienta adjunta a la release v0.2.2 (`DiscRoomVita_VPKpersonal.zip`, lo arma `tools/paquete_publico.sh`).
+- 🖥️ README: cómo sacar el VPK personal, qué lleva cada VPK y el SHA-256 de la versión admitida .
+
 ## Qué falta
 | Lo puede hacer la IA | Solo el usuario | Abierto |
 |---|---|---|
